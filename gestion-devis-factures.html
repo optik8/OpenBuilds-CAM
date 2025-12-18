@@ -1,0 +1,3627 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Atelier — Gestion Devis & Factures (TTC)</title>
+  <style>
+    :root{
+      --bg0:#070912;
+      --bg1:#0b1022;
+      --bg2:#0e1630;
+      --card:#0c1328cc;
+      --stroke:#1c2a52;
+      --stroke2:#223566;
+      --text:#eaf2ff;
+      --muted:#9fb2d1;
+      --muted2:#7f93b6;
+      --danger:#ff3b6b;
+      --ok:#22e6a8;
+      --warn:#ffc14a;
+      --accent:#00f5ff;
+      --accent2:#b300ff;
+      --shadow: 0 16px 40px rgba(0,0,0,.45);
+      --radius: 14px;
+      --radius2: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Noto Sans", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 15% -10%, rgba(0,245,255,.18), transparent 55%),
+        radial-gradient(900px 600px at 90% 10%, rgba(179,0,255,.16), transparent 60%),
+        radial-gradient(700px 500px at 70% 110%, rgba(34,230,168,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 50%, #050711);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit}
+
+    .app{
+      display:grid;
+      grid-template-columns: 290px 1fr;
+      min-height:100vh;
+    }
+
+    .sidebar{
+      position:sticky;
+      top:0;
+      height:100vh;
+      padding:18px 14px;
+      background: linear-gradient(180deg, rgba(12,19,40,.92), rgba(7,9,18,.86));
+      border-right:1px solid rgba(0,245,255,.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:10px 10px 14px;
+      border-bottom:1px solid rgba(0,245,255,.10);
+      margin-bottom:14px;
+    }
+
+    .logo{
+      width:38px;height:38px;
+      border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 35%, rgba(0,245,255,.95), rgba(0,245,255,.18) 55%, transparent 60%),
+        radial-gradient(circle at 75% 70%, rgba(179,0,255,.8), rgba(179,0,255,.12) 58%, transparent 62%),
+        linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,0));
+      border:1px solid rgba(0,245,255,.25);
+      box-shadow: 0 0 0 3px rgba(0,245,255,.06), 0 20px 45px rgba(0,0,0,.35);
+    }
+
+    .brand h1{
+      font-size:14px;
+      margin:0;
+      letter-spacing:.6px;
+      line-height:1.1;
+    }
+    .brand .sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+    .nav{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-top:12px;
+    }
+
+    .nav button{
+      appearance:none;
+      border:1px solid rgba(0,245,255,.10);
+      background: rgba(12,19,40,.55);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 10px;
+      text-align:left;
+      cursor:pointer;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .nav button:hover{background: rgba(12,19,40,.78); border-color: rgba(0,245,255,.24)}
+    .nav button:active{transform: translateY(1px)}
+    .nav button[aria-current="page"]{
+      background: linear-gradient(135deg, rgba(0,245,255,.16), rgba(179,0,255,.12));
+      border-color: rgba(0,245,255,.35);
+      box-shadow: 0 0 0 4px rgba(0,245,255,.06);
+    }
+
+    .nav .ico{
+      width:26px;height:26px;
+      border-radius:10px;
+      background: rgba(0,245,255,.10);
+      border:1px solid rgba(0,245,255,.20);
+      display:grid;place-items:center;
+      font-family:var(--mono);
+      font-size:12px;
+      color: rgba(234,242,255,.92);
+    }
+
+    .sidebar .footer{
+      position:absolute;
+      bottom:14px;
+      left:14px;
+      right:14px;
+      border-top:1px solid rgba(0,245,255,.10);
+      padding-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .pill{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      background: rgba(12,19,40,.52);
+      border:1px solid rgba(0,245,255,.12);
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .pill strong{color:var(--text); font-weight:600}
+
+    .main{
+      padding:22px 22px 120px;
+      min-width: 0;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:14px;
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+
+    .title h2{margin:0;font-size:18px;letter-spacing:.3px}
+    .title .hint{margin:0;color:var(--muted);font-size:12px}
+
+    .actions{
+      display:flex; flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid rgba(0,245,255,.18);
+      background: rgba(12,19,40,.62);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      box-shadow: 0 10px 22px rgba(0,0,0,.20);
+      font-weight:600;
+      font-size:13px;
+    }
+    .btn:hover{background: rgba(12,19,40,.84); border-color: rgba(0,245,255,.30)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(0,245,255,.18), rgba(179,0,255,.12));
+      border-color: rgba(0,245,255,.42);
+    }
+    .btn.danger{border-color: rgba(255,59,107,.35); background: rgba(255,59,107,.08)}
+    .btn.ghost{background: transparent}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+
+    @media (min-width: 1100px){
+      .grid.two{grid-template-columns: 1.1fr .9fr;}
+      .grid.three{grid-template-columns: 1fr 1fr 1fr;}
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(12,19,40,.72), rgba(7,9,18,.55));
+      border:1px solid rgba(0,245,255,.14);
+      border-radius: var(--radius);
+      padding:14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3{margin:0 0 10px;font-size:14px;letter-spacing:.25px}
+    .card .sub{margin:0 0 10px;color:var(--muted);font-size:12px}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+    .row > *{flex: 1 1 160px; min-width: 160px}
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+
+    input,select,textarea{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(0,245,255,.14);
+      background: rgba(6,9,18,.62);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:92px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color: rgba(0,245,255,.38); box-shadow: 0 0 0 4px rgba(0,245,255,.08)}
+
+    .help{margin-top:6px;color:var(--muted2);font-size:12px}
+
+    .table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius: 12px;
+      border:1px solid rgba(0,245,255,.14);
+      background: rgba(6,9,18,.45);
+    }
+
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid rgba(0,245,255,.10);
+      vertical-align: top;
+      font-size:13px;
+    }
+    .table th{
+      text-align:left;
+      color: var(--muted);
+      font-weight:600;
+      background: rgba(12,19,40,.55);
+      position:sticky; top:0;
+      z-index: 1;
+    }
+
+    .table tr:last-child td{border-bottom:none}
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      color: rgba(234,242,255,.92);
+      border:1px solid rgba(0,245,255,.18);
+      background: rgba(0,245,255,.08);
+      border-radius: 999px;
+      padding:3px 8px;
+      white-space:nowrap;
+    }
+    .tag.warn{border-color: rgba(255,193,74,.32); background: rgba(255,193,74,.08)}
+    .tag.danger{border-color: rgba(255,59,107,.35); background: rgba(255,59,107,.08)}
+    .tag.ok{border-color: rgba(34,230,168,.30); background: rgba(34,230,168,.08)}
+
+    .muted{color:var(--muted)}
+
+    .split{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:8px;
+    }
+
+    .kpi .val{font-size:20px; font-weight:800; letter-spacing:.2px}
+    .kpi .lbl{color:var(--muted); font-size:12px}
+
+    .hr{height:1px;background: rgba(0,245,255,.12); margin:12px 0}
+
+    .toastwrap{
+      position:fixed;
+      right:14px;
+      bottom:14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      z-index:9999;
+      max-width: 520px;
+    }
+
+    .toast{
+      background: linear-gradient(180deg, rgba(12,19,40,.90), rgba(6,9,18,.82));
+      border:1px solid rgba(0,245,255,.18);
+      border-left: 4px solid rgba(0,245,255,.55);
+      border-radius:14px;
+      padding:10px 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.45);
+      color: var(--text);
+      animation: toastIn .18s ease;
+    }
+    .toast.ok{border-left-color: rgba(34,230,168,.75)}
+    .toast.warn{border-left-color: rgba(255,193,74,.85)}
+    .toast.danger{border-left-color: rgba(255,59,107,.85)}
+
+    @keyframes toastIn{
+      from{transform: translateY(6px); opacity:0}
+      to{transform: translateY(0); opacity:1}
+    }
+
+    dialog{
+      border:none;
+      padding:0;
+      border-radius: 16px;
+      background: transparent;
+    }
+    dialog::backdrop{background: rgba(0,0,0,.65)}
+
+    .modal{
+      width:min(980px, calc(100vw - 22px));
+      background: linear-gradient(180deg, rgba(12,19,40,.94), rgba(6,9,18,.86));
+      border:1px solid rgba(0,245,255,.20);
+      border-radius:16px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.6);
+      padding:14px;
+    }
+
+    .modal .hdr{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom: 1px solid rgba(0,245,255,.12)}
+    .modal .hdr h3{margin:0}
+    .modal .bdy{padding-top:12px}
+    .modal .ftr{padding-top:12px; border-top: 1px solid rgba(0,245,255,.12); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap}
+
+    .inline-actions{display:flex; gap:8px; flex-wrap:wrap}
+
+    .small{font-size:12px}
+
+    .hide{display:none !important}
+
+    .section{display:none}
+    .section.active{display:block}
+
+    .note{
+      border:1px dashed rgba(0,245,255,.22);
+      background: rgba(0,245,255,.06);
+      border-radius: 14px;
+      padding:10px 12px;
+      color: var(--muted);
+      font-size:12px;
+    }
+
+    .mono{font-family:var(--mono)}
+
+    .nowrap{white-space:nowrap}
+
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr}
+      .sidebar{position:relative; height:auto}
+      .sidebar .footer{position:relative; bottom:auto; left:auto; right:auto}
+    }
+
+    @media print {
+      body{background:#fff !important; color:#000 !important}
+      .no-print{display:none !important}
+      .print-card{box-shadow:none !important; border:1px solid #ddd !important; background:#fff !important}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar no-print">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Atelier — Devis & Factures</h1>
+          <div class="sub">Tout en TTC • Charges automatiques</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button type="button" data-view="dashboard" aria-current="page"><span class="ico">🏁</span>Tableau de bord</button>
+        <button type="button" data-view="settings"><span class="ico">⚙</span>Réglages (charges, tarifs)</button>
+        <button type="button" data-view="materials"><span class="ico">▦</span>Matières premières</button>
+        <button type="button" data-view="machines"><span class="ico">⛭</span>Machines</button>
+        <button type="button" data-view="pieces"><span class="ico">◼</span>Pièces (bibliothèque)</button>
+        <button type="button" data-view="clients"><span class="ico">👤</span>Clients</button>
+        <button type="button" data-view="quotes"><span class="ico">🧾</span>Devis</button>
+        <button type="button" data-view="invoices"><span class="ico">📄</span>Factures</button>
+        <button type="button" data-view="quick"><span class="ico">⚡</span>Calcul rapide</button>
+      </nav>
+
+      <div class="footer">
+        <div class="pill">
+          <div>
+            <div class="muted">Base</div>
+            <div><strong class="mono">TTC uniquement</strong></div>
+          </div>
+          <div class="tag" id="tagCharges">Charges: 20,2%</div>
+        </div>
+        <div class="pill">
+          <div>
+            <div class="muted">Stockage</div>
+            <div><strong>localStorage</strong></div>
+          </div>
+          <div class="tag ok" id="tagSaved">OK</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar no-print">
+        <div class="title">
+          <h2 id="viewTitle">Tableau de bord</h2>
+          <p class="hint" id="viewHint">Crée tes matières, machines, tarifs, pièces, clients, puis fais des devis (TTC) avec charges détaillées.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="btnExport">Exporter (JSON)</button>
+          <button class="btn" type="button" id="btnImport">Importer (JSON)</button>
+          <button class="btn danger" type="button" id="btnReset">Réinitialiser</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section class="section active" id="view-dashboard">
+        <div class="grid three">
+          <div class="card">
+            <h3>Charges configurées</h3>
+            <p class="sub">Appliquées sur (coût production + bénéfice net).</p>
+            <div class="kpi">
+              <div class="val" id="kpiCharges">20,2%</div>
+              <div class="lbl" id="kpiChargesDetail">URSSAF 12,3% • CFP 0,1% • Impôts 7,8%</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Électricité</h3>
+            <p class="sub">Utilisée pour calculer le coût machine (kW × €/kWh).</p>
+            <div class="kpi">
+              <div class="val" id="kpiElec">0,25 €/kWh</div>
+              <div class="lbl">Modifiable dans Réglages</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Raccourcis</h3>
+            <p class="sub">Pour aller vite sans te perdre.</p>
+            <div class="inline-actions">
+              <button class="btn primary" type="button" data-goto="materials">+ Matière</button>
+              <button class="btn primary" type="button" data-goto="machines">+ Machine</button>
+              <button class="btn primary" type="button" data-goto="pieces">+ Pièce</button>
+              <button class="btn primary" type="button" data-goto="quotes">+ Devis</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:14px">
+          <div class="card">
+            <h3>Résumé</h3>
+            <p class="sub">État de ta base locale.</p>
+            <table class="table">
+              <tbody id="dashboardCounts"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Rappel formule (TTC)</h3>
+            <div class="note">
+              <div><strong>Prix TTC à facturer</strong> = (Coût de production + Bénéfice net) + [(Coût de production + Bénéfice net) × Charges].</div>
+              <div style="margin-top:8px"><strong>Aucun hors taxes</strong> n’est affiché dans cette application.</div>
+            </div>
+            <div class="hr"></div>
+            <div class="row">
+              <div>
+                <label>Exemple: coût production (€)</label>
+                <input id="demoProd" type="number" step="0.01" min="0" value="100" />
+              </div>
+              <div>
+                <label>Bénéfice net souhaité (€)</label>
+                <input id="demoProfit" type="number" step="0.01" min="0" value="50" />
+              </div>
+              <div>
+                <button class="btn primary" type="button" id="btnDemoCalc">Calculer</button>
+              </div>
+            </div>
+            <div class="hr"></div>
+            <div id="demoOut" class="small muted">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="section" id="view-settings">
+        <div class="grid two">
+          <div class="card">
+            <h3>Charges (micro-entreprise)</h3>
+            <p class="sub">Elles s’appliquent au <strong>subtotal</strong> = coût production + bénéfice net.</p>
+            <form id="formCharges" novalidate>
+              <div class="row">
+                <div>
+                  <label>URSSAF (%)</label>
+                  <input name="urssaf" type="number" step="0.01" min="0" required />
+                </div>
+                <div>
+                  <label>CFP (%)</label>
+                  <input name="cfp" type="number" step="0.01" min="0" required />
+                </div>
+                <div>
+                  <label>Impôts (%)</label>
+                  <input name="impots" type="number" step="0.01" min="0" required />
+                </div>
+              </div>
+              <div class="help">Total = URSSAF + CFP + Impôts</div>
+              <div class="hr"></div>
+              <button class="btn primary" type="submit">Enregistrer charges</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Tarifs horaires (TTC)</h3>
+            <p class="sub">Utilisés pour les étapes de travail manuel (simple / salissant / conception).</p>
+            <form id="formRates" novalidate>
+              <div class="row">
+                <div>
+                  <label>Travail simple (€/h)</label>
+                  <input name="simple" type="number" step="0.01" min="0" required />
+                </div>
+                <div>
+                  <label>Travail compliqué / salissant (€/h)</label>
+                  <input name="salissant" type="number" step="0.01" min="0" required />
+                </div>
+                <div>
+                  <label>Travail de conception (€/h)</label>
+                  <input name="conception" type="number" step="0.01" min="0" required />
+                </div>
+              </div>
+              <div class="hr"></div>
+              <button class="btn primary" type="submit">Enregistrer tarifs</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:14px">
+          <div class="card">
+            <h3>Électricité</h3>
+            <p class="sub">Pour calculer le coût des machines.</p>
+            <form id="formElectricity" novalidate>
+              <div class="row">
+                <div>
+                  <label>Prix de l’électricité (€/kWh)</label>
+                  <input name="pricePerKwh" type="number" step="0.001" min="0" required />
+                  <div class="help">Exemple: 0,25 €/kWh</div>
+                </div>
+              </div>
+              <div class="hr"></div>
+              <button class="btn primary" type="submit">Enregistrer</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Infos entreprise (optionnel, pour PDF)</h3>
+            <p class="sub">Affichées sur les devis/factures imprimés.</p>
+            <form id="formCompany" novalidate>
+              <div class="row">
+                <div>
+                  <label>Nom / Atelier</label>
+                  <input name="name" type="text" maxlength="120" />
+                </div>
+                <div>
+                  <label>SIRET</label>
+                  <input name="siret" type="text" maxlength="32" />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Email</label>
+                  <input name="email" type="email" maxlength="120" />
+                </div>
+                <div>
+                  <label>Téléphone</label>
+                  <input name="phone" type="tel" maxlength="40" />
+                </div>
+              </div>
+              <div>
+                <label>Adresse</label>
+                <textarea name="address" maxlength="400"></textarea>
+              </div>
+              <div class="hr"></div>
+              <button class="btn primary" type="submit">Enregistrer</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- MATERIALS -->
+      <section class="section" id="view-materials">
+        <div class="grid two">
+          <div class="card">
+            <h3>Ajouter / modifier une matière</h3>
+            <p class="sub">Le prix unitaire est calculé automatiquement selon le type.</p>
+            <form id="formMaterial" novalidate>
+              <input type="hidden" name="id" />
+              <div class="row">
+                <div>
+                  <label>Nom</label>
+                  <input name="name" type="text" maxlength="80" required />
+                </div>
+                <div>
+                  <label>Type de calcul</label>
+                  <select name="type" required>
+                    <option value="surface">Surface (plaques)</option>
+                    <option value="linear">Linéaire (barres)</option>
+                    <option value="weight">Poids (filament)</option>
+                    <option value="volume">Volume (liquides)</option>
+                    <option value="piece">À la pièce</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="hr"></div>
+              <div id="matFields"></div>
+
+              <div class="hr"></div>
+              <div class="split">
+                <div class="small muted" id="matUnitPreview">—</div>
+                <div class="inline-actions">
+                  <button class="btn" type="button" id="btnMaterialClear">Nouveau</button>
+                  <button class="btn primary" type="submit">Enregistrer</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Matières enregistrées</h3>
+            <p class="sub">Clique “Utiliser” pour calculer un coût réel à partir d’une quantité utilisée.</p>
+            <div style="overflow:auto; max-height: 520px">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Achat</th>
+                    <th>Prix unitaire</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="materialsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MACHINES -->
+      <section class="section" id="view-machines">
+        <div class="grid two">
+          <div class="card">
+            <h3>Ajouter / modifier une machine</h3>
+            <p class="sub">Coût/heure = électricité + amortissement.</p>
+            <form id="formMachine" novalidate>
+              <input type="hidden" name="id" />
+              <div class="row">
+                <div>
+                  <label>Nom</label>
+                  <input name="name" type="text" maxlength="80" required />
+                </div>
+                <div>
+                  <label>Consommation (kW)</label>
+                  <input name="kw" type="number" step="0.001" min="0" required />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Prix d’achat (€)</label>
+                  <input name="purchasePrice" type="number" step="0.01" min="0" required />
+                </div>
+                <div>
+                  <label>Durée de vie (heures)</label>
+                  <input name="lifetimeHours" type="number" step="1" min="1" required />
+                </div>
+              </div>
+              <div class="hr"></div>
+              <div class="split">
+                <div class="small muted" id="machinePreview">—</div>
+                <div class="inline-actions">
+                  <button class="btn" type="button" id="btnMachineClear">Nouveau</button>
+                  <button class="btn primary" type="submit">Enregistrer</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Machines enregistrées</h3>
+            <p class="sub">Coûts recalculés avec ton prix €/kWh.</p>
+            <div style="overflow:auto; max-height: 520px">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th class="nowrap">kW</th>
+                    <th class="nowrap">€/h</th>
+                    <th class="nowrap">€/min</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="machinesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PIECES -->
+      <section class="section" id="view-pieces">
+        <div class="grid two">
+          <div class="card">
+            <h3>Ajouter / modifier une pièce</h3>
+            <p class="sub">Définis ses matières + étapes (machine ou manuel). Coût total calculé automatiquement.</p>
+            <form id="formPiece" novalidate>
+              <input type="hidden" name="id" />
+              <div class="row">
+                <div>
+                  <label>Nom</label>
+                  <input name="name" type="text" maxlength="80" required />
+                </div>
+              </div>
+              <div>
+                <label>Description</label>
+                <textarea name="description" maxlength="500"></textarea>
+              </div>
+
+              <div class="hr"></div>
+              <h3 style="margin-top:0">Matières utilisées</h3>
+              <div class="row">
+                <div>
+                  <label>Matière</label>
+                  <select id="pieceMaterialSelect"></select>
+                </div>
+                <div>
+                  <label>Quantité utilisée (selon type)</label>
+                  <select id="pieceMaterialUsageKind">
+                    <option value="auto">Auto (selon la matière)</option>
+                    <option value="surface">Surface: largeur/hauteur</option>
+                    <option value="linear">Linéaire: longueur</option>
+                    <option value="weight">Poids: grammes</option>
+                    <option value="volume">Volume: millilitres</option>
+                    <option value="piece">À la pièce: quantité</option>
+                  </select>
+                </div>
+              </div>
+              <div id="pieceMatUsageFields"></div>
+              <div class="inline-actions" style="margin-top:10px">
+                <button class="btn" type="button" id="btnAddPieceMaterial">+ Ajouter matière</button>
+              </div>
+
+              <div style="overflow:auto; margin-top:10px">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Matière</th>
+                      <th>Utilisation</th>
+                      <th class="nowrap">Coût</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="pieceMaterialsTbody"></tbody>
+                </table>
+              </div>
+
+              <div class="hr"></div>
+              <h3 style="margin-top:0">Étapes de fabrication</h3>
+              <div class="row">
+                <div>
+                  <label>Type d’étape</label>
+                  <select id="pieceStepKind">
+                    <option value="machine">Machine</option>
+                    <option value="manual">Travail manuel</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Libellé (optionnel)</label>
+                  <input id="pieceStepLabel" type="text" maxlength="80" placeholder="Découpe, ébavurage, assemblage…" />
+                </div>
+                <div>
+                  <label>Durée (minutes)</label>
+                  <input id="pieceStepMinutes" type="number" step="1" min="1" value="10" />
+                </div>
+              </div>
+              <div class="row" id="pieceStepMachineRow">
+                <div>
+                  <label>Machine</label>
+                  <select id="pieceStepMachine"></select>
+                </div>
+              </div>
+              <div class="row hide" id="pieceStepManualRow">
+                <div>
+                  <label>Tarif</label>
+                  <select id="pieceStepRate">
+                    <option value="simple">Travail simple</option>
+                    <option value="salissant">Travail compliqué / salissant</option>
+                    <option value="conception">Travail de conception</option>
+                  </select>
+                </div>
+              </div>
+              <div class="inline-actions" style="margin-top:10px">
+                <button class="btn" type="button" id="btnAddPieceStep">+ Ajouter étape</button>
+              </div>
+              <div style="overflow:auto; margin-top:10px">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Étape</th>
+                      <th>Type</th>
+                      <th class="nowrap">Durée</th>
+                      <th class="nowrap">Coût</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="pieceStepsTbody"></tbody>
+                </table>
+              </div>
+
+              <div class="hr"></div>
+              <div class="split">
+                <div class="small muted" id="pieceCostPreview">Coût de production pièce: —</div>
+                <div class="inline-actions">
+                  <button class="btn" type="button" id="btnPieceClear">Nouvelle</button>
+                  <button class="btn primary" type="submit">Enregistrer pièce</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Bibliothèque de pièces</h3>
+            <p class="sub">Recherchable, réutilisable dans les devis.</p>
+            <div class="row">
+              <div>
+                <label>Recherche</label>
+                <input id="piecesSearch" type="text" placeholder="Nom, description…" />
+              </div>
+            </div>
+            <div style="overflow:auto; max-height: 560px; margin-top:10px">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th class="nowrap">Coût prod</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="piecesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLIENTS -->
+      <section class="section" id="view-clients">
+        <div class="grid two">
+          <div class="card">
+            <h3>Ajouter / modifier un client</h3>
+            <form id="formClient" novalidate>
+              <input type="hidden" name="id" />
+              <div class="row">
+                <div>
+                  <label>Type</label>
+                  <select name="type" required>
+                    <option value="particulier">Particulier</option>
+                    <option value="entreprise">Entreprise</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Nom</label>
+                  <input name="name" type="text" maxlength="120" required />
+                </div>
+              </div>
+              <div>
+                <label>Adresse</label>
+                <textarea name="address" maxlength="500"></textarea>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Contact</label>
+                  <input name="contact" type="text" maxlength="120" />
+                </div>
+                <div>
+                  <label>Téléphone</label>
+                  <input name="phone" type="tel" maxlength="40" />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Email</label>
+                  <input name="email" type="email" maxlength="120" />
+                </div>
+                <div>
+                  <label>SIRET (si entreprise)</label>
+                  <input name="siret" type="text" maxlength="32" />
+                </div>
+              </div>
+              <div>
+                <label>Notes</label>
+                <textarea name="notes" maxlength="800"></textarea>
+              </div>
+              <div class="hr"></div>
+              <div class="split">
+                <div class="inline-actions">
+                  <button class="btn" type="button" id="btnClientClear">Nouveau</button>
+                  <button class="btn primary" type="submit">Enregistrer</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Clients</h3>
+            <div class="row">
+              <div>
+                <label>Recherche</label>
+                <input id="clientsSearch" type="text" placeholder="Nom, contact, email…" />
+              </div>
+            </div>
+            <div style="overflow:auto; max-height: 560px; margin-top:10px">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Contact</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="clientsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUOTES -->
+      <section class="section" id="view-quotes">
+        <div class="grid two">
+          <div class="card">
+            <h3>Créer / modifier un devis</h3>
+            <p class="sub">Prix TTC = subtotal + charges (détaillées). Aucun hors taxes.</p>
+            <form id="formQuote" novalidate>
+              <input type="hidden" name="id" />
+              <div class="row">
+                <div>
+                  <label>Numéro</label>
+                  <input name="number" type="text" required />
+                  <div class="help">Automatique pour un nouveau devis</div>
+                </div>
+                <div>
+                  <label>Date</label>
+                  <input name="dateISO" type="date" required />
+                </div>
+                <div>
+                  <label>Statut</label>
+                  <select name="status" required>
+                    <option value="brouillon">Brouillon</option>
+                    <option value="envoye">Envoyé</option>
+                    <option value="accepte">Accepté</option>
+                    <option value="refuse">Refusé</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Client</label>
+                  <select name="clientId" required></select>
+                </div>
+              </div>
+              <div>
+                <label>Notes (optionnel)</label>
+                <textarea name="notes" maxlength="1000"></textarea>
+              </div>
+
+              <div class="hr"></div>
+              <h3 style="margin-top:0">Lignes du devis</h3>
+              <div class="row">
+                <div>
+                  <label>Pièce</label>
+                  <select id="quotePieceSelect"></select>
+                </div>
+                <div>
+                  <label>Quantité</label>
+                  <input id="quotePieceQty" type="number" step="1" min="1" value="1" />
+                </div>
+                <div>
+                  <label>Bénéfice net souhaité (€)</label>
+                  <input id="quotePieceProfit" type="number" step="0.01" min="0" value="0" />
+                  <div class="help">Montant net (TTC) que tu veux gagner sur cette ligne.</div>
+                </div>
+              </div>
+              <div class="inline-actions" style="margin-top:10px">
+                <button class="btn" type="button" id="btnAddQuoteLine">+ Ajouter ligne</button>
+              </div>
+
+              <div style="overflow:auto; margin-top:10px">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Pièce</th>
+                      <th class="nowrap">Qté</th>
+                      <th class="nowrap">Coût prod</th>
+                      <th class="nowrap">Bénéfice net</th>
+                      <th class="nowrap">Subtotal</th>
+                      <th class="nowrap">Charges</th>
+                      <th class="nowrap">Prix TTC</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="quoteLinesTbody"></tbody>
+                </table>
+              </div>
+
+              <div class="hr"></div>
+              <div class="grid two">
+                <div class="card" style="padding:12px">
+                  <h3>Détail charges</h3>
+                  <div id="quoteChargesBreakdown" class="small muted">—</div>
+                </div>
+                <div class="card" style="padding:12px">
+                  <h3>Total</h3>
+                  <div id="quoteTotals" class="small muted">—</div>
+                </div>
+              </div>
+
+              <div class="hr"></div>
+              <div class="split">
+                <div class="inline-actions">
+                  <button class="btn" type="button" id="btnQuoteClear">Nouveau devis</button>
+                  <button class="btn primary" type="submit">Enregistrer devis</button>
+                  <button class="btn" type="button" id="btnQuotePDF">Exporter PDF</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Devis enregistrés</h3>
+            <p class="sub">Tu peux ré-éditer, imprimer, ou générer une facture.</p>
+            <div class="row">
+              <div>
+                <label>Recherche</label>
+                <input id="quotesSearch" type="text" placeholder="Numéro, client…" />
+              </div>
+            </div>
+            <div style="overflow:auto; max-height: 600px; margin-top:10px">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Numéro</th>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th class="nowrap">Prix TTC</th>
+                    <th>Statut</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="quotesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INVOICES -->
+      <section class="section" id="view-invoices">
+        <div class="grid two">
+          <div class="card">
+            <h3>Créer une facture (depuis un devis)</h3>
+            <p class="sub">Facture TTC basée sur les lignes du devis.</p>
+            <form id="formInvoiceFromQuote" novalidate>
+              <div class="row">
+                <div>
+                  <label>Devis source</label>
+                  <select name="quoteId" required></select>
+                </div>
+                <div>
+                  <label>Date facture</label>
+                  <input name="dateISO" type="date" required />
+                </div>
+              </div>
+              <div class="hr"></div>
+              <button class="btn primary" type="submit">Créer facture</button>
+            </form>
+
+            <div class="hr"></div>
+            <h3 style="margin:0 0 10px">Facture sélectionnée</h3>
+            <div class="inline-actions">
+              <button class="btn" type="button" id="btnInvoiceMarkPaid">Marquer payée</button>
+              <button class="btn" type="button" id="btnInvoicePDF">Exporter PDF</button>
+              <button class="btn danger" type="button" id="btnInvoiceDelete">Supprimer</button>
+            </div>
+            <div class="hr"></div>
+            <div id="invoiceDetail" class="small muted">Sélectionne une facture dans la liste.</div>
+          </div>
+
+          <div class="card">
+            <h3>Factures</h3>
+            <div class="row">
+              <div>
+                <label>Recherche</label>
+                <input id="invoicesSearch" type="text" placeholder="Numéro, client…" />
+              </div>
+            </div>
+            <div style="overflow:auto; max-height: 640px; margin-top:10px">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Numéro</th>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th class="nowrap">Prix TTC</th>
+                    <th>État</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK CALC -->
+      <section class="section" id="view-quick">
+        <div class="grid two">
+          <div class="card">
+            <h3>Calcul rapide</h3>
+            <p class="sub">Machine OU travail manuel, durée, bénéfice net → prix TTC à facturer.</p>
+            <form id="formQuick" novalidate>
+              <div class="row">
+                <div>
+                  <label>Mode</label>
+                  <select name="mode" required>
+                    <option value="machine">Machine</option>
+                    <option value="manual">Travail manuel</option>
+                  </select>
+                </div>
+                <div id="quickMachineWrap">
+                  <label>Machine</label>
+                  <select name="machineId"></select>
+                </div>
+                <div id="quickManualWrap" class="hide">
+                  <label>Tarif</label>
+                  <select name="rateKey">
+                    <option value="simple">Travail simple</option>
+                    <option value="salissant">Travail compliqué / salissant</option>
+                    <option value="conception">Travail de conception</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label>Durée (minutes)</label>
+                  <input name="minutes" type="number" step="1" min="1" value="30" required />
+                </div>
+                <div>
+                  <label>Bénéfice net souhaité (€)</label>
+                  <input name="profitNet" type="number" step="0.01" min="0" value="0" required />
+                </div>
+              </div>
+              <div class="hr"></div>
+              <button class="btn primary" type="submit">Calculer</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Résultat</h3>
+            <div id="quickOut" class="small muted">—</div>
+            <div class="hr"></div>
+            <div class="note">
+              <strong>Astuce:</strong> si tu veux “retomber” sur un prix final cible, ajuste le <strong>bénéfice net</strong> (c’est la partie que tu maîtrises) et laisse l’app appliquer les charges.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <dialog id="dlgMaterialUse">
+    <div class="modal">
+      <div class="hdr">
+        <div>
+          <h3 id="dlgMatTitle">Utiliser une matière</h3>
+          <div class="sub" id="dlgMatSub">—</div>
+        </div>
+        <button class="btn" type="button" id="btnDlgMatClose">Fermer</button>
+      </div>
+      <div class="bdy">
+        <form id="formMaterialUse" novalidate>
+          <input type="hidden" name="materialId" />
+          <div id="matUseFields"></div>
+          <div class="hr"></div>
+          <button class="btn primary" type="submit">Calculer coût réel</button>
+        </form>
+        <div class="hr"></div>
+        <div id="matUseOut" class="small muted">—</div>
+      </div>
+      <div class="ftr">
+        <button class="btn" type="button" id="btnDlgMatOk">OK</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgConfirm">
+    <div class="modal" style="width:min(620px, calc(100vw - 22px))">
+      <div class="hdr">
+        <div>
+          <h3 id="dlgConfirmTitle">Confirmer</h3>
+          <div class="sub" id="dlgConfirmSub">—</div>
+        </div>
+        <button class="btn" type="button" id="btnDlgConfirmClose">Fermer</button>
+      </div>
+      <div class="bdy">
+        <div id="dlgConfirmBody" class="small muted">—</div>
+      </div>
+      <div class="ftr">
+        <button class="btn" type="button" id="btnDlgConfirmCancel">Annuler</button>
+        <button class="btn danger" type="button" id="btnDlgConfirmYes">Oui, supprimer</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toastwrap" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <input type="file" id="fileImport" class="hide" accept="application/json" />
+
+  <script>
+    'use strict';
+
+    // ============================
+    // Utils
+    // ============================
+
+    const STORAGE_KEY = 'atelier_devis_factures_v1';
+
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    function uid(prefix='id'){
+      return `${prefix}_${Math.random().toString(16).slice(2)}_${Date.now().toString(16)}`;
+    }
+
+    function nowISODate(){
+      const d = new Date();
+      const pad = (n)=> String(n).padStart(2,'0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    function clamp(n, min, max){
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function round2(n){
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function asNum(v){
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function fmtEUR(n){
+      const v = Number(n);
+      const safe = Number.isFinite(v) ? v : 0;
+      return new Intl.NumberFormat('fr-FR', {style:'currency', currency:'EUR'}).format(safe);
+    }
+
+    function fmtPct(n){
+      const v = Number(n);
+      const safe = Number.isFinite(v) ? v : 0;
+      return new Intl.NumberFormat('fr-FR', {maximumFractionDigits:2}).format(safe) + '%';
+    }
+
+    function fmtDec(n, digits=2){
+      const v = Number(n);
+      const safe = Number.isFinite(v) ? v : 0;
+      return new Intl.NumberFormat('fr-FR', {minimumFractionDigits:digits, maximumFractionDigits:digits}).format(safe);
+    }
+
+    function esc(s){
+      return String(s ?? '')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    function toast(msg, kind='ok', timeout=3200){
+      const wrap = $('#toasts');
+      const el = document.createElement('div');
+      el.className = `toast ${kind}`;
+      el.innerHTML = `<div style="font-weight:800; margin-bottom:3px">${kind === 'ok' ? 'OK' : (kind === 'warn' ? 'Attention' : 'Erreur')}</div><div class="small">${esc(msg)}</div>`;
+      wrap.appendChild(el);
+      setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(6px)'; el.style.transition='opacity .18s ease, transform .18s ease'; }, timeout);
+      setTimeout(()=> el.remove(), timeout + 260);
+    }
+
+    function setSavedTag(ok=true){
+      const t = $('#tagSaved');
+      if(!t) return;
+      t.textContent = ok ? 'OK' : 'Non sauvegardé…';
+      t.classList.toggle('ok', ok);
+      t.classList.toggle('warn', !ok);
+    }
+
+    // ============================
+    // State
+    // ============================
+
+    function defaultState(){
+      return {
+        version: 1,
+        settings: {
+          charges: { urssaf: 12.3, cfp: 0.1, impots: 7.8 },
+          electricity: { pricePerKwh: 0.25 },
+          company: { name: '', address: '', siret: '', email: '', phone: '' },
+        },
+        rates: { simple: 35, salissant: 45, conception: 55 },
+        materials: [],
+        machines: [],
+        pieces: [],
+        clients: [],
+        quotes: [],
+        invoices: [],
+        counters: { quote: 1, invoice: 1 }
+      };
+    }
+
+    let state = null;
+    let currentPieceDraft = null; // {materials:[], steps:[]}
+    let currentQuoteDraft = null; // {lines:[]}
+    let selectedInvoiceId = null;
+
+    function loadState(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      try{
+        const parsed = JSON.parse(raw);
+        if(!parsed || typeof parsed !== 'object') return defaultState();
+        return {
+          ...defaultState(),
+          ...parsed,
+          settings: {
+            ...defaultState().settings,
+            ...(parsed.settings || {}),
+            charges: { ...defaultState().settings.charges, ...((parsed.settings||{}).charges || {}) },
+            electricity: { ...defaultState().settings.electricity, ...((parsed.settings||{}).electricity || {}) },
+            company: { ...defaultState().settings.company, ...((parsed.settings||{}).company || {}) },
+          },
+          rates: { ...defaultState().rates, ...(parsed.rates || {}) },
+          counters: { ...defaultState().counters, ...(parsed.counters || {}) },
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSavedTag(true);
+    }
+
+    function normalizeCharges(){
+      const c = state.settings.charges;
+      c.urssaf = clamp(asNum(c.urssaf), 0, 100);
+      c.cfp = clamp(asNum(c.cfp), 0, 100);
+      c.impots = clamp(asNum(c.impots), 0, 100);
+    }
+
+    function chargesTotalPct(){
+      normalizeCharges();
+      const c = state.settings.charges;
+      return asNum(c.urssaf) + asNum(c.cfp) + asNum(c.impots);
+    }
+
+    // ============================
+    // Domain calculations
+    // ============================
+
+    function materialUnitPrice(m){
+      const p = m?.purchase || {};
+      const price = asNum(p.price);
+      const type = m?.type;
+      if(price <= 0) return 0;
+
+      if(type === 'surface'){
+        const w = asNum(p.widthMm) / 1000;
+        const h = asNum(p.heightMm) / 1000;
+        const area = w * h;
+        return area > 0 ? price / area : 0; // €/m²
+      }
+      if(type === 'linear'){
+        const len = asNum(p.lengthMm) / 1000;
+        return len > 0 ? price / len : 0; // €/m
+      }
+      if(type === 'weight'){
+        const kg = asNum(p.weightG) / 1000;
+        return kg > 0 ? price / kg : 0; // €/kg
+      }
+      if(type === 'volume'){
+        const l = asNum(p.volumeMl) / 1000;
+        return l > 0 ? price / l : 0; // €/L
+      }
+      if(type === 'piece'){
+        const pcs = asNum(p.pieces);
+        return pcs > 0 ? price / pcs : 0; // €/pièce
+      }
+      return 0;
+    }
+
+    function materialUnitLabel(type){
+      if(type==='surface') return '€/m²';
+      if(type==='linear') return '€/m';
+      if(type==='weight') return '€/kg';
+      if(type==='volume') return '€/L';
+      if(type==='piece') return '€/pièce';
+      return '€/?';
+    }
+
+    function materialPurchaseLabel(m){
+      const p = m.purchase || {};
+      const price = fmtEUR(asNum(p.price));
+      if(m.type === 'surface') return `${asNum(p.widthMm)}×${asNum(p.heightMm)} mm à ${price}`;
+      if(m.type === 'linear') return `${asNum(p.lengthMm)} mm à ${price}`;
+      if(m.type === 'weight') return `${asNum(p.weightG)} g à ${price}`;
+      if(m.type === 'volume') return `${asNum(p.volumeMl)} ml à ${price}`;
+      if(m.type === 'piece') return `${asNum(p.pieces)} pièce(s) à ${price}`;
+      return `—`;
+    }
+
+    function materialUsageCost(material, usage){
+      const u = usage || {};
+      const unit = materialUnitPrice(material);
+      if(unit <= 0) return 0;
+      const type = material.type;
+
+      if(type === 'surface'){
+        const w = asNum(u.widthMm) / 1000;
+        const h = asNum(u.heightMm) / 1000;
+        return unit * (w * h);
+      }
+      if(type === 'linear'){
+        const m = asNum(u.lengthMm) / 1000;
+        return unit * m;
+      }
+      if(type === 'weight'){
+        const kg = asNum(u.weightG) / 1000;
+        return unit * kg;
+      }
+      if(type === 'volume'){
+        const l = asNum(u.volumeMl) / 1000;
+        return unit * l;
+      }
+      if(type === 'piece'){
+        const pcs = asNum(u.pieces);
+        return unit * pcs;
+      }
+      return 0;
+    }
+
+    function usageLabel(material, usage){
+      const u = usage || {};
+      const t = material.type;
+      if(t === 'surface') return `${asNum(u.widthMm)}×${asNum(u.heightMm)} mm`;
+      if(t === 'linear') return `${asNum(u.lengthMm)} mm`;
+      if(t === 'weight') return `${asNum(u.weightG)} g`;
+      if(t === 'volume') return `${asNum(u.volumeMl)} ml`;
+      if(t === 'piece') return `${asNum(u.pieces)} pièce(s)`;
+      return '—';
+    }
+
+    function machineCosts(machine){
+      const kwhPrice = asNum(state.settings.electricity.pricePerKwh);
+      const kw = asNum(machine.kw);
+      const purchase = asNum(machine.purchasePrice);
+      const lifeH = asNum(machine.lifetimeHours);
+      const electricityPerHour = kw * kwhPrice;
+      const amortPerHour = lifeH > 0 ? (purchase / lifeH) : 0;
+      const perHour = electricityPerHour + amortPerHour;
+      const perMin = perHour / 60;
+      return { electricityPerHour, amortPerHour, perHour, perMin };
+    }
+
+    function ratePerMinute(rateKey){
+      const h = asNum(state.rates[rateKey]);
+      return h / 60;
+    }
+
+    function pieceProductionCost(piece){
+      const materialsCost = (piece.materials || []).reduce((sum, pm)=>{
+        const mat = state.materials.find(m=>m.id===pm.materialId);
+        if(!mat) return sum;
+        return sum + materialUsageCost(mat, pm.usage);
+      }, 0);
+
+      const stepsCost = (piece.steps || []).reduce((sum, st)=>{
+        const minutes = asNum(st.minutes);
+        if(minutes <= 0) return sum;
+        if(st.kind === 'machine'){
+          const mach = state.machines.find(x=>x.id===st.machineId);
+          if(!mach) return sum;
+          return sum + machineCosts(mach).perMin * minutes;
+        }
+        if(st.kind === 'manual'){
+          return sum + ratePerMinute(st.rateKey) * minutes;
+        }
+        return sum;
+      }, 0);
+
+      return materialsCost + stepsCost;
+    }
+
+    function computeChargesBreakdown(subtotal){
+      normalizeCharges();
+      const c = state.settings.charges;
+      const base = asNum(subtotal);
+      const urssaf = base * (asNum(c.urssaf)/100);
+      const cfp = base * (asNum(c.cfp)/100);
+      const impots = base * (asNum(c.impots)/100);
+      const total = urssaf + cfp + impots;
+      return { urssaf, cfp, impots, total };
+    }
+
+    function computeTTC(productionCost, profitNet){
+      const prod = asNum(productionCost);
+      const prof = asNum(profitNet);
+      const subtotal = prod + prof;
+      const charges = computeChargesBreakdown(subtotal);
+      const total = subtotal + charges.total;
+      return { productionCost: prod, profitNet: prof, subtotal, charges, total };
+    }
+
+    // ============================
+    // Rendering helpers
+    // ============================
+
+    function viewMeta(view){
+      const m = {
+        dashboard: {title:'Tableau de bord', hint:'Vue d’ensemble + rappel formule TTC.'},
+        settings: {title:'Réglages', hint:'Charges, tarifs horaires et prix de l’électricité.'},
+        materials: {title:'Matières premières', hint:'Calcul prix unitaire et coût réel à l’utilisation.'},
+        machines: {title:'Machines', hint:'Coût électrique + amortissement → €/h et €/min.'},
+        pieces: {title:'Pièces', hint:'Bibliothèque réutilisable: matières + étapes → coût production.'},
+        clients: {title:'Clients', hint:'Fiche client: particulier / entreprise.'},
+        quotes: {title:'Devis', hint:'Sélection de pièces + bénéfice net → TTC à facturer + charges détaillées.'},
+        invoices: {title:'Factures', hint:'Création de facture depuis un devis + export PDF.'},
+        quick: {title:'Calcul rapide', hint:'Machine ou manuel + durée + bénéfice net → TTC.'},
+      };
+      return m[view] || {title:'', hint:''};
+    }
+
+    function setView(view){
+      $$('.section').forEach(s=>s.classList.remove('active'));
+      $(`#view-${view}`)?.classList.add('active');
+      $$('#nav button').forEach(b=>b.removeAttribute('aria-current'));
+      $(`#nav button[data-view="${view}"]`)?.setAttribute('aria-current','page');
+      const meta = viewMeta(view);
+      $('#viewTitle').textContent = meta.title;
+      $('#viewHint').textContent = meta.hint;
+
+      // Re-render dependent selects/tables
+      renderAll();
+
+      // Focus first input in view (nice UX)
+      const first = $(`#view-${view} input, #view-${view} select, #view-${view} textarea`);
+      if(first) first.focus({preventScroll:true});
+    }
+
+    function fillSelectOptions(selectEl, options, placeholder){
+      const sel = selectEl;
+      sel.innerHTML = '';
+      if(placeholder){
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = placeholder;
+        sel.appendChild(o);
+      }
+      for(const opt of options){
+        const o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.label;
+        sel.appendChild(o);
+      }
+    }
+
+    // ============================
+    // Materials UI
+    // ============================
+
+    function renderMaterialFields(type, purchase = {}){
+      const c = document.createElement('div');
+      c.className = 'grid';
+
+      const priceField = (label) => `
+        <div>
+          <label>${label} (€)</label>
+          <input name="purchase_price" type="number" step="0.01" min="0" required value="${esc(purchase.price ?? '')}" />
+        </div>
+      `;
+
+      if(type === 'surface'){
+        c.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Largeur d’achat (mm)</label>
+              <input name="purchase_widthMm" type="number" step="1" min="1" required value="${esc(purchase.widthMm ?? '')}" />
+            </div>
+            <div>
+              <label>Hauteur d’achat (mm)</label>
+              <input name="purchase_heightMm" type="number" step="1" min="1" required value="${esc(purchase.heightMm ?? '')}" />
+            </div>
+            ${priceField('Prix d’achat')}
+          </div>
+          <div class="help">Prix unitaire calculé en <strong>€/m²</strong>.</div>
+        `;
+        return c;
+      }
+
+      if(type === 'linear'){
+        c.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Longueur d’achat (mm)</label>
+              <input name="purchase_lengthMm" type="number" step="1" min="1" required value="${esc(purchase.lengthMm ?? '')}" />
+            </div>
+            ${priceField('Prix d’achat')}
+          </div>
+          <div class="help">Prix unitaire calculé en <strong>€/m</strong>.</div>
+        `;
+        return c;
+      }
+
+      if(type === 'weight'){
+        c.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Poids d’achat (g)</label>
+              <input name="purchase_weightG" type="number" step="1" min="1" required value="${esc(purchase.weightG ?? '')}" />
+            </div>
+            ${priceField('Prix d’achat')}
+          </div>
+          <div class="help">Prix unitaire calculé en <strong>€/kg</strong>.</div>
+        `;
+        return c;
+      }
+
+      if(type === 'volume'){
+        c.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Volume d’achat (ml)</label>
+              <input name="purchase_volumeMl" type="number" step="1" min="1" required value="${esc(purchase.volumeMl ?? '')}" />
+            </div>
+            ${priceField('Prix d’achat')}
+          </div>
+          <div class="help">Prix unitaire calculé en <strong>€/L</strong>.</div>
+        `;
+        return c;
+      }
+
+      if(type === 'piece'){
+        c.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Quantité d’achat (pièces)</label>
+              <input name="purchase_pieces" type="number" step="1" min="1" required value="${esc(purchase.pieces ?? '')}" />
+            </div>
+            ${priceField('Prix d’achat')}
+          </div>
+          <div class="help">Prix unitaire calculé en <strong>€/pièce</strong>.</div>
+        `;
+        return c;
+      }
+
+      c.innerHTML = `<div class="note">Type inconnu.</div>`;
+      return c;
+    }
+
+    function renderMaterialUseFields(material){
+      const type = material.type;
+      const wrap = document.createElement('div');
+      if(type === 'surface'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Largeur utilisée (mm)</label>
+              <input name="widthMm" type="number" step="1" min="1" required value="600" />
+            </div>
+            <div>
+              <label>Hauteur utilisée (mm)</label>
+              <input name="heightMm" type="number" step="1" min="1" required value="400" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'linear'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Longueur utilisée (mm)</label>
+              <input name="lengthMm" type="number" step="1" min="1" required value="500" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'weight'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Poids utilisé (g)</label>
+              <input name="weightG" type="number" step="1" min="1" required value="50" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'volume'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Volume utilisé (ml)</label>
+              <input name="volumeMl" type="number" step="1" min="1" required value="30" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'piece'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Pièces utilisées</label>
+              <input name="pieces" type="number" step="1" min="1" required value="1" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      wrap.innerHTML = `<div class="note">Type inconnu.</div>`;
+      return wrap;
+    }
+
+    function renderMaterialsTable(){
+      const tb = $('#materialsTbody');
+      tb.innerHTML = '';
+      const list = [...state.materials].sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'));
+      if(list.length === 0){
+        tb.innerHTML = `<tr><td colspan="5" class="muted">Aucune matière. Ajoute ta première matière à gauche.</td></tr>`;
+        return;
+      }
+      for(const m of list){
+        const unit = materialUnitPrice(m);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${esc(m.name)}</strong></td>
+          <td><span class="tag">${esc(labelMaterialType(m.type))}</span></td>
+          <td class="muted">${esc(materialPurchaseLabel(m))}</td>
+          <td class="nowrap"><strong>${fmtDec(unit,2)} ${esc(materialUnitLabel(m.type))}</strong></td>
+          <td class="nowrap">
+            <div class="inline-actions">
+              <button class="btn" type="button" data-act="use" data-id="${esc(m.id)}">Utiliser</button>
+              <button class="btn" type="button" data-act="edit" data-id="${esc(m.id)}">Éditer</button>
+              <button class="btn danger" type="button" data-act="del" data-id="${esc(m.id)}">Suppr.</button>
+            </div>
+          </td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    function labelMaterialType(type){
+      if(type==='surface') return 'Surface';
+      if(type==='linear') return 'Linéaire';
+      if(type==='weight') return 'Poids';
+      if(type==='volume') return 'Volume';
+      if(type==='piece') return 'À la pièce';
+      return type;
+    }
+
+    function clearMaterialForm(){
+      const f = $('#formMaterial');
+      f.reset();
+      f.id.value = '';
+      f.type.value = 'surface';
+      $('#matFields').innerHTML = '';
+      $('#matFields').appendChild(renderMaterialFields('surface', {}));
+      updateMaterialPreview();
+    }
+
+    function getMaterialFormData(){
+      const f = $('#formMaterial');
+      const id = f.id.value || uid('mat');
+      const name = f.name.value.trim();
+      const type = f.type.value;
+      const purchase = { price: asNum(f.querySelector('[name="purchase_price"]').value) };
+      if(type==='surface'){
+        purchase.widthMm = asNum(f.querySelector('[name="purchase_widthMm"]').value);
+        purchase.heightMm = asNum(f.querySelector('[name="purchase_heightMm"]').value);
+      }
+      if(type==='linear') purchase.lengthMm = asNum(f.querySelector('[name="purchase_lengthMm"]').value);
+      if(type==='weight') purchase.weightG = asNum(f.querySelector('[name="purchase_weightG"]').value);
+      if(type==='volume') purchase.volumeMl = asNum(f.querySelector('[name="purchase_volumeMl"]').value);
+      if(type==='piece') purchase.pieces = asNum(f.querySelector('[name="purchase_pieces"]').value);
+      return { id, name, type, purchase, updatedAt: Date.now() };
+    }
+
+    function updateMaterialPreview(){
+      const f = $('#formMaterial');
+      const m = {
+        type: f.type.value,
+        purchase: {}
+      };
+      const priceEl = f.querySelector('[name="purchase_price"]');
+      if(!priceEl){ $('#matUnitPreview').textContent = '—'; return; }
+      m.purchase.price = asNum(priceEl.value);
+      if(m.type==='surface'){
+        m.purchase.widthMm = asNum(f.querySelector('[name="purchase_widthMm"]')?.value);
+        m.purchase.heightMm = asNum(f.querySelector('[name="purchase_heightMm"]')?.value);
+      }
+      if(m.type==='linear') m.purchase.lengthMm = asNum(f.querySelector('[name="purchase_lengthMm"]')?.value);
+      if(m.type==='weight') m.purchase.weightG = asNum(f.querySelector('[name="purchase_weightG"]')?.value);
+      if(m.type==='volume') m.purchase.volumeMl = asNum(f.querySelector('[name="purchase_volumeMl"]')?.value);
+      if(m.type==='piece') m.purchase.pieces = asNum(f.querySelector('[name="purchase_pieces"]')?.value);
+
+      const unit = materialUnitPrice(m);
+      $('#matUnitPreview').innerHTML = `Prix unitaire estimé: <strong>${fmtDec(unit,2)} ${esc(materialUnitLabel(m.type))}</strong>`;
+    }
+
+    // ============================
+    // Machines UI
+    // ============================
+
+    function clearMachineForm(){
+      const f = $('#formMachine');
+      f.reset();
+      f.id.value = '';
+      $('#machinePreview').textContent = '—';
+    }
+
+    function getMachineFormData(){
+      const f = $('#formMachine');
+      const id = f.id.value || uid('mach');
+      return {
+        id,
+        name: f.name.value.trim(),
+        kw: asNum(f.kw.value),
+        purchasePrice: asNum(f.purchasePrice.value),
+        lifetimeHours: asNum(f.lifetimeHours.value),
+        updatedAt: Date.now()
+      };
+    }
+
+    function updateMachinePreview(){
+      const f = $('#formMachine');
+      const machine = {
+        kw: asNum(f.kw.value),
+        purchasePrice: asNum(f.purchasePrice.value),
+        lifetimeHours: asNum(f.lifetimeHours.value)
+      };
+      const c = machineCosts(machine);
+      $('#machinePreview').innerHTML = `Coût/h: <strong>${fmtEUR(c.perHour)}</strong> (élec ${fmtEUR(c.electricityPerHour)} + amort. ${fmtEUR(c.amortPerHour)}) • Coût/min: <strong>${fmtEUR(c.perMin)}</strong>`;
+    }
+
+    function renderMachinesTable(){
+      const tb = $('#machinesTbody');
+      tb.innerHTML = '';
+      const list = [...state.machines].sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'));
+      if(list.length===0){
+        tb.innerHTML = `<tr><td colspan="5" class="muted">Aucune machine. Ajoute ta première machine à gauche.</td></tr>`;
+        return;
+      }
+      for(const m of list){
+        const c = machineCosts(m);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${esc(m.name)}</strong></td>
+          <td class="nowrap">${fmtDec(m.kw,3)}</td>
+          <td class="nowrap"><strong>${fmtEUR(c.perHour)}</strong></td>
+          <td class="nowrap">${fmtEUR(c.perMin)}</td>
+          <td class="nowrap">
+            <div class="inline-actions">
+              <button class="btn" type="button" data-act="edit" data-id="${esc(m.id)}">Éditer</button>
+              <button class="btn danger" type="button" data-act="del" data-id="${esc(m.id)}">Suppr.</button>
+            </div>
+          </td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    // ============================
+    // Pieces UI
+    // ============================
+
+    function ensurePieceDraft(){
+      if(!currentPieceDraft) currentPieceDraft = { materials: [], steps: [] };
+    }
+
+    function clearPieceForm(){
+      const f = $('#formPiece');
+      f.reset();
+      f.id.value = '';
+      currentPieceDraft = { materials: [], steps: [] };
+      renderPieceDraftTables();
+      updatePieceCostPreview();
+    }
+
+    function selectedMaterialForPiece(){
+      const id = $('#pieceMaterialSelect').value;
+      return state.materials.find(m=>m.id===id) || null;
+    }
+
+    function renderPieceMaterialUsageFields(kind, materialType){
+      const type = kind === 'auto' ? materialType : kind;
+      const wrap = document.createElement('div');
+      wrap.id = 'pieceMatUsageFields';
+      if(type === 'surface'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Largeur utilisée (mm)</label>
+              <input id="pm_widthMm" type="number" step="1" min="1" value="600" />
+            </div>
+            <div>
+              <label>Hauteur utilisée (mm)</label>
+              <input id="pm_heightMm" type="number" step="1" min="1" value="400" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'linear'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Longueur utilisée (mm)</label>
+              <input id="pm_lengthMm" type="number" step="1" min="1" value="500" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'weight'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Poids utilisé (g)</label>
+              <input id="pm_weightG" type="number" step="1" min="1" value="50" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'volume'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Volume utilisé (ml)</label>
+              <input id="pm_volumeMl" type="number" step="1" min="1" value="30" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      if(type === 'piece'){
+        wrap.innerHTML = `
+          <div class="row">
+            <div>
+              <label>Pièces utilisées</label>
+              <input id="pm_pieces" type="number" step="1" min="1" value="1" />
+            </div>
+          </div>
+        `;
+        return wrap;
+      }
+      wrap.innerHTML = `<div class="note">Ajoute d’abord une matière.</div>`;
+      return wrap;
+    }
+
+    function getPieceMaterialUsageFromFields(type){
+      const u = {};
+      if(type==='surface'){
+        u.widthMm = asNum($('#pm_widthMm')?.value);
+        u.heightMm = asNum($('#pm_heightMm')?.value);
+      }
+      if(type==='linear') u.lengthMm = asNum($('#pm_lengthMm')?.value);
+      if(type==='weight') u.weightG = asNum($('#pm_weightG')?.value);
+      if(type==='volume') u.volumeMl = asNum($('#pm_volumeMl')?.value);
+      if(type==='piece') u.pieces = asNum($('#pm_pieces')?.value);
+      return u;
+    }
+
+    function renderPieceDraftTables(){
+      ensurePieceDraft();
+      // materials
+      const tbm = $('#pieceMaterialsTbody');
+      tbm.innerHTML = '';
+      if(currentPieceDraft.materials.length === 0){
+        tbm.innerHTML = `<tr><td colspan="4" class="muted">Aucune matière ajoutée.</td></tr>`;
+      } else {
+        currentPieceDraft.materials.forEach((pm, idx)=>{
+          const mat = state.materials.find(m=>m.id===pm.materialId);
+          const cost = mat ? materialUsageCost(mat, pm.usage) : 0;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${mat ? `<strong>${esc(mat.name)}</strong>` : `<span class="tag danger">Matière supprimée</span>`}</td>
+            <td class="muted">${mat ? esc(usageLabel(mat, pm.usage)) : '—'}</td>
+            <td class="nowrap"><strong>${fmtEUR(cost)}</strong></td>
+            <td class="nowrap"><button class="btn danger" type="button" data-act="delMat" data-idx="${idx}">Retirer</button></td>
+          `;
+          tbm.appendChild(tr);
+        });
+      }
+
+      // steps
+      const tbs = $('#pieceStepsTbody');
+      tbs.innerHTML = '';
+      if(currentPieceDraft.steps.length === 0){
+        tbs.innerHTML = `<tr><td colspan="5" class="muted">Aucune étape ajoutée.</td></tr>`;
+      } else {
+        currentPieceDraft.steps.forEach((st, idx)=>{
+          const minutes = asNum(st.minutes);
+          let typeLbl = '';
+          let cost = 0;
+          if(st.kind === 'machine'){
+            const mach = state.machines.find(x=>x.id===st.machineId);
+            typeLbl = mach ? `Machine: ${mach.name}` : 'Machine: (supprimée)';
+            cost = mach ? machineCosts(mach).perMin * minutes : 0;
+          } else {
+            typeLbl = `Manuel: ${labelRateKey(st.rateKey)}`;
+            cost = ratePerMinute(st.rateKey) * minutes;
+          }
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${esc(st.label || 'Étape')}</strong></td>
+            <td class="muted">${esc(typeLbl)}</td>
+            <td class="nowrap">${fmtDec(minutes,0)} min</td>
+            <td class="nowrap"><strong>${fmtEUR(cost)}</strong></td>
+            <td class="nowrap"><button class="btn danger" type="button" data-act="delStep" data-idx="${idx}">Retirer</button></td>
+          `;
+          tbs.appendChild(tr);
+        });
+      }
+    }
+
+    function labelRateKey(k){
+      if(k==='simple') return 'Travail simple';
+      if(k==='salissant') return 'Travail compliqué / salissant';
+      if(k==='conception') return 'Travail de conception';
+      return k;
+    }
+
+    function updatePieceCostPreview(){
+      ensurePieceDraft();
+      const pseudoPiece = { materials: currentPieceDraft.materials, steps: currentPieceDraft.steps };
+      const cost = pieceProductionCost(pseudoPiece);
+      $('#pieceCostPreview').innerHTML = `Coût de production pièce: <strong>${fmtEUR(cost)}</strong>`;
+    }
+
+    function renderPiecesTable(){
+      const tb = $('#piecesTbody');
+      const q = ($('#piecesSearch').value || '').trim().toLowerCase();
+      const list = [...state.pieces]
+        .filter(p=>{
+          if(!q) return true;
+          return `${p.name||''} ${p.description||''}`.toLowerCase().includes(q);
+        })
+        .sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'));
+
+      tb.innerHTML = '';
+      if(list.length===0){
+        tb.innerHTML = `<tr><td colspan="4" class="muted">Aucune pièce (ou aucune correspondance).</td></tr>`;
+        return;
+      }
+      for(const p of list){
+        const cost = pieceProductionCost(p);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${esc(p.name)}</strong></td>
+          <td class="muted">${esc((p.description||'').slice(0,120))}${(p.description||'').length>120?'…':''}</td>
+          <td class="nowrap"><strong>${fmtEUR(cost)}</strong></td>
+          <td class="nowrap">
+            <div class="inline-actions">
+              <button class="btn" type="button" data-act="edit" data-id="${esc(p.id)}">Éditer</button>
+              <button class="btn danger" type="button" data-act="del" data-id="${esc(p.id)}">Suppr.</button>
+            </div>
+          </td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    // ============================
+    // Clients UI
+    // ============================
+
+    function clearClientForm(){
+      const f = $('#formClient');
+      f.reset();
+      f.id.value = '';
+      f.type.value = 'particulier';
+    }
+
+    function getClientFormData(){
+      const f = $('#formClient');
+      return {
+        id: f.id.value || uid('cli'),
+        type: f.type.value,
+        name: f.name.value.trim(),
+        address: f.address.value.trim(),
+        contact: f.contact.value.trim(),
+        phone: f.phone.value.trim(),
+        email: f.email.value.trim(),
+        siret: f.siret.value.trim(),
+        notes: f.notes.value.trim(),
+        updatedAt: Date.now()
+      };
+    }
+
+    function renderClientsTable(){
+      const tb = $('#clientsTbody');
+      const q = ($('#clientsSearch').value || '').trim().toLowerCase();
+      const list = [...state.clients]
+        .filter(c=>{
+          if(!q) return true;
+          return `${c.name||''} ${c.contact||''} ${c.email||''} ${c.phone||''} ${c.siret||''}`.toLowerCase().includes(q);
+        })
+        .sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'));
+
+      tb.innerHTML = '';
+      if(list.length===0){
+        tb.innerHTML = `<tr><td colspan="4" class="muted">Aucun client (ou aucune correspondance).</td></tr>`;
+        return;
+      }
+
+      for(const c of list){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${esc(c.name)}</strong></td>
+          <td><span class="tag">${esc(c.type === 'entreprise' ? 'Entreprise' : 'Particulier')}</span></td>
+          <td class="muted">${esc(c.contact || c.email || c.phone || '—')}</td>
+          <td class="nowrap">
+            <div class="inline-actions">
+              <button class="btn" type="button" data-act="edit" data-id="${esc(c.id)}">Éditer</button>
+              <button class="btn danger" type="button" data-act="del" data-id="${esc(c.id)}">Suppr.</button>
+            </div>
+          </td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    // ============================
+    // Quotes UI
+    // ============================
+
+    function ensureQuoteDraft(){
+      if(!currentQuoteDraft) currentQuoteDraft = { lines: [] };
+    }
+
+    function clearQuoteForm(){
+      const f = $('#formQuote');
+      f.reset();
+      f.id.value = '';
+      f.status.value = 'brouillon';
+      f.dateISO.value = nowISODate();
+      f.number.value = nextQuoteNumber();
+      ensureQuoteDraft();
+      currentQuoteDraft.lines = [];
+      renderQuoteLinesTable();
+      updateQuoteTotals();
+    }
+
+    function nextQuoteNumber(){
+      const n = asNum(state.counters.quote);
+      return `D-${new Date().getFullYear()}-${String(n).padStart(4,'0')}`;
+    }
+
+    function nextInvoiceNumber(){
+      const n = asNum(state.counters.invoice);
+      return `F-${new Date().getFullYear()}-${String(n).padStart(4,'0')}`;
+    }
+
+    function quoteLineCalc(line){
+      const piece = state.pieces.find(p=>p.id===line.pieceId);
+      const qty = asNum(line.qty);
+      const prod = piece ? pieceProductionCost(piece) * qty : 0;
+      const profit = asNum(line.profitNet);
+      return computeTTC(prod, profit);
+    }
+
+    function renderQuoteLinesTable(){
+      ensureQuoteDraft();
+      const tb = $('#quoteLinesTbody');
+      tb.innerHTML = '';
+      if(currentQuoteDraft.lines.length===0){
+        tb.innerHTML = `<tr><td colspan="8" class="muted">Aucune ligne. Ajoute une pièce ci-dessus.</td></tr>`;
+        return;
+      }
+      currentQuoteDraft.lines.forEach((ln, idx)=>{
+        const piece = state.pieces.find(p=>p.id===ln.pieceId);
+        const c = quoteLineCalc(ln);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${piece ? `<strong>${esc(piece.name)}</strong>` : `<span class="tag danger">Pièce supprimée</span>`}</td>
+          <td class="nowrap">${fmtDec(ln.qty,0)}</td>
+          <td class="nowrap">${fmtEUR(c.productionCost)}</td>
+          <td class="nowrap">${fmtEUR(c.profitNet)}</td>
+          <td class="nowrap"><strong>${fmtEUR(c.subtotal)}</strong></td>
+          <td class="nowrap">${fmtEUR(c.charges.total)}</td>
+          <td class="nowrap"><strong>${fmtEUR(c.total)}</strong></td>
+          <td class="nowrap"><button class="btn danger" type="button" data-act="delLine" data-idx="${idx}">Retirer</button></td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    function updateQuoteTotals(){
+      ensureQuoteDraft();
+      const prod = currentQuoteDraft.lines.reduce((sum, ln)=> sum + quoteLineCalc(ln).productionCost, 0);
+      const profit = currentQuoteDraft.lines.reduce((sum, ln)=> sum + quoteLineCalc(ln).profitNet, 0);
+      const c = computeTTC(prod, profit);
+
+      const breakdown = c.charges;
+      $('#quoteChargesBreakdown').innerHTML = `
+        Base (subtotal) = <strong>${fmtEUR(c.subtotal)}</strong><br>
+        URSSAF (${fmtPct(state.settings.charges.urssaf)}) = <strong>${fmtEUR(breakdown.urssaf)}</strong><br>
+        CFP (${fmtPct(state.settings.charges.cfp)}) = <strong>${fmtEUR(breakdown.cfp)}</strong><br>
+        Impôts (${fmtPct(state.settings.charges.impots)}) = <strong>${fmtEUR(breakdown.impots)}</strong><br>
+        <div class="hr"></div>
+        Charges totales = <strong>${fmtEUR(breakdown.total)}</strong>
+      `;
+
+      $('#quoteTotals').innerHTML = `
+        Coût de production total = <strong>${fmtEUR(c.productionCost)}</strong><br>
+        Bénéfice net total = <strong>${fmtEUR(c.profitNet)}</strong><br>
+        Subtotal = <strong>${fmtEUR(c.subtotal)}</strong><br>
+        Charges = <strong>${fmtEUR(c.charges.total)}</strong><br>
+        <div class="hr"></div>
+        <span class="tag ok">Prix TTC à facturer</span> <strong style="font-size:16px">${fmtEUR(c.total)}</strong>
+      `;
+
+      return c;
+    }
+
+    function renderQuotesTable(){
+      const tb = $('#quotesTbody');
+      const q = ($('#quotesSearch').value || '').trim().toLowerCase();
+      const list = [...state.quotes]
+        .map(qq=> ({
+          ...qq,
+          _client: state.clients.find(c=>c.id===qq.clientId) || null,
+          _calc: computeTTC(
+            (qq.lines||[]).reduce((sum, ln)=>{
+              const piece = state.pieces.find(p=>p.id===ln.pieceId);
+              return sum + (piece ? pieceProductionCost(piece) * asNum(ln.qty) : 0);
+            },0),
+            (qq.lines||[]).reduce((sum, ln)=> sum + asNum(ln.profitNet), 0)
+          )
+        }))
+        .filter(qq=>{
+          if(!q) return true;
+          const clientName = qq._client?.name || '';
+          return `${qq.number||''} ${clientName}`.toLowerCase().includes(q);
+        })
+        .sort((a,b)=> (b.dateISO||'').localeCompare(a.dateISO||''));
+
+      tb.innerHTML = '';
+      if(list.length===0){
+        tb.innerHTML = `<tr><td colspan="6" class="muted">Aucun devis (ou aucune correspondance).</td></tr>`;
+        return;
+      }
+
+      for(const qq of list){
+        const tr = document.createElement('tr');
+        const stTag = {
+          brouillon: 'warn',
+          envoye: 'tag',
+          accepte: 'ok',
+          refuse: 'danger'
+        }[qq.status] || 'tag';
+
+        tr.innerHTML = `
+          <td><strong>${esc(qq.number)}</strong></td>
+          <td class="nowrap">${esc(qq.dateISO)}</td>
+          <td>${qq._client ? esc(qq._client.name) : '<span class="tag danger">Client supprimé</span>'}</td>
+          <td class="nowrap"><strong>${fmtEUR(qq._calc.total)}</strong></td>
+          <td><span class="tag ${esc(stTag)}">${esc(labelQuoteStatus(qq.status))}</span></td>
+          <td class="nowrap">
+            <div class="inline-actions">
+              <button class="btn" type="button" data-act="edit" data-id="${esc(qq.id)}">Ouvrir</button>
+              <button class="btn" type="button" data-act="pdf" data-id="${esc(qq.id)}">PDF</button>
+              <button class="btn" type="button" data-act="makeInvoice" data-id="${esc(qq.id)}">Facturer</button>
+              <button class="btn danger" type="button" data-act="del" data-id="${esc(qq.id)}">Suppr.</button>
+            </div>
+          </td>
+        `;
+        tb.appendChild(tr);
+      }
+    }
+
+    function labelQuoteStatus(s){
+      if(s==='brouillon') return 'Brouillon';
+      if(s==='envoye') return 'Envoyé';
+      if(s==='accepte') return 'Accepté';
+      if(s==='refuse') return 'Refusé';
+      return s;
+    }
+
+    // ============================
+    // Invoices UI
+    // ============================
+
+    function invoiceTotal(inv){
+      const prod = (inv.lines||[]).reduce((sum, ln)=>{
+        const piece = state.pieces.find(p=>p.id===ln.pieceId);
+        return sum + (piece ? pieceProductionCost(piece) * asNum(ln.qty) : 0);
+      },0);
+      const profit = (inv.lines||[]).reduce((sum, ln)=> sum + asNum(ln.profitNet), 0);
+      return computeTTC(prod, profit);
+    }
+
+    function renderInvoicesTable(){
+      const tb = $('#invoicesTbody');
+      const q = ($('#invoicesSearch').value || '').trim().toLowerCase();
+      const list = [...state.invoices]
+        .map(inv=> ({
+          ...inv,
+          _client: state.clients.find(c=>c.id===inv.clientId) || null,
+          _calc: invoiceTotal(inv)
+        }))
+        .filter(inv=>{
+          if(!q) return true;
+          const clientName = inv._client?.name || '';
+          return `${inv.number||''} ${clientName}`.toLowerCase().includes(q);
+        })
+        .sort((a,b)=> (b.dateISO||'').localeCompare(a.dateISO||''));
+
+      tb.innerHTML = '';
+      if(list.length===0){
+        tb.innerHTML = `<tr><td colspan="6" class="muted">Aucune facture (ou aucune correspondance).</td></tr>`;
+        return;
+      }
+
+      for(const inv of list){
+        const tr = document.createElement('tr');
+        const paidTag = inv.paid ? 'ok' : 'warn';
+        const paidTxt = inv.paid ? 'Payée' : 'Non payée';
+        tr.innerHTML = `
+          <td><strong>${esc(inv.number)}</strong></td>
+          <td class="nowrap">${esc(inv.dateISO)}</td>
+          <td>${inv._client ? esc(inv._client.name) : '<span class="tag danger">Client supprimé</span>'}</td>
+          <td class="nowrap"><strong>${fmtEUR(inv._calc.total)}</strong></td>
+          <td><span class="tag ${paidTag}">${paidTxt}</span></td>
+          <td class="nowrap">
+            <div class="inline-actions">
+              <button class="btn" type="button" data-act="select" data-id="${esc(inv.id)}">Sélectionner</button>
+              <button class="btn" type="button" data-act="pdf" data-id="${esc(inv.id)}">PDF</button>
+            </div>
+          </td>
+        `;
+        tb.appendChild(tr);
+      }
+
+      // keep selection if still exists
+      if(selectedInvoiceId && !state.invoices.some(i=>i.id===selectedInvoiceId)){
+        selectedInvoiceId = null;
+        $('#invoiceDetail').textContent = 'Sélectionne une facture dans la liste.';
+      }
+      if(selectedInvoiceId) renderInvoiceDetail(selectedInvoiceId);
+    }
+
+    function renderInvoiceDetail(id){
+      const inv = state.invoices.find(i=>i.id===id);
+      if(!inv){
+        $('#invoiceDetail').textContent = 'Sélectionne une facture dans la liste.';
+        return;
+      }
+      selectedInvoiceId = id;
+      const client = state.clients.find(c=>c.id===inv.clientId);
+      const c = invoiceTotal(inv);
+      const lines = (inv.lines||[]).map(ln=>{
+        const piece = state.pieces.find(p=>p.id===ln.pieceId);
+        const lc = computeTTC((piece ? pieceProductionCost(piece) * asNum(ln.qty) : 0), asNum(ln.profitNet));
+        return `<tr>
+          <td>${piece ? esc(piece.name) : 'Pièce supprimée'}</td>
+          <td class="nowrap">${fmtDec(ln.qty,0)}</td>
+          <td class="nowrap">${fmtEUR(lc.productionCost)}</td>
+          <td class="nowrap">${fmtEUR(lc.profitNet)}</td>
+          <td class="nowrap"><strong>${fmtEUR(lc.total)}</strong></td>
+        </tr>`;
+      }).join('');
+
+      $('#invoiceDetail').innerHTML = `
+        <div class="split">
+          <div>
+            <div><strong>${esc(inv.number)}</strong> • ${esc(inv.dateISO)}</div>
+            <div class="muted">Client: ${client ? esc(client.name) : '—'}</div>
+          </div>
+          <div>
+            <span class="tag ${inv.paid ? 'ok' : 'warn'}">${inv.paid ? 'Payée' : 'Non payée'}</span>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div style="overflow:auto">
+          <table class="table">
+            <thead><tr><th>Pièce</th><th>Qté</th><th>Coût prod</th><th>Bénéfice</th><th>Prix TTC</th></tr></thead>
+            <tbody>${lines || `<tr><td colspan="5" class="muted">—</td></tr>`}</tbody>
+          </table>
+        </div>
+        <div class="hr"></div>
+        <div class="small">
+          Total TTC à facturer: <strong>${fmtEUR(c.total)}</strong><br>
+          Charges: <strong>${fmtEUR(c.charges.total)}</strong> (URSSAF ${fmtEUR(c.charges.urssaf)} • CFP ${fmtEUR(c.charges.cfp)} • Impôts ${fmtEUR(c.charges.impots)})
+        </div>
+      `;
+    }
+
+    // ============================
+    // Dashboard
+    // ============================
+
+    function renderDashboard(){
+      const c = state.settings.charges;
+      const total = chargesTotalPct();
+      $('#kpiCharges').textContent = fmtPct(total);
+      $('#kpiChargesDetail').textContent = `URSSAF ${fmtPct(c.urssaf)} • CFP ${fmtPct(c.cfp)} • Impôts ${fmtPct(c.impots)}`;
+      $('#kpiElec').textContent = `${fmtDec(state.settings.electricity.pricePerKwh,3)} €/kWh`;
+
+      const counts = [
+        ['Matières premières', state.materials.length],
+        ['Machines', state.machines.length],
+        ['Pièces', state.pieces.length],
+        ['Clients', state.clients.length],
+        ['Devis', state.quotes.length],
+        ['Factures', state.invoices.length],
+      ];
+      $('#dashboardCounts').innerHTML = counts.map(([k,v])=> `<tr><td>${esc(k)}</td><td class="nowrap"><strong>${esc(v)}</strong></td></tr>`).join('');
+
+      $('#tagCharges').textContent = `Charges: ${fmtPct(total)}`;
+    }
+
+    // ============================
+    // Selects refresh
+    // ============================
+
+    function refreshSharedSelects(){
+      // piece editor materials
+      fillSelectOptions(
+        $('#pieceMaterialSelect'),
+        state.materials
+          .slice()
+          .sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'))
+          .map(m=>({value:m.id, label:`${m.name} (${labelMaterialType(m.type)})`})),
+        state.materials.length ? 'Choisir…' : 'Aucune matière'
+      );
+
+      // piece editor machines
+      fillSelectOptions(
+        $('#pieceStepMachine'),
+        state.machines
+          .slice()
+          .sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'))
+          .map(m=>({value:m.id, label:m.name})),
+        state.machines.length ? 'Choisir…' : 'Aucune machine'
+      );
+
+      // quotes select pieces
+      fillSelectOptions(
+        $('#quotePieceSelect'),
+        state.pieces
+          .slice()
+          .sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'))
+          .map(p=>({value:p.id, label:p.name})),
+        state.pieces.length ? 'Choisir…' : 'Aucune pièce'
+      );
+
+      // quote form clients
+      fillSelectOptions(
+        $('#formQuote select[name="clientId"]'),
+        state.clients
+          .slice()
+          .sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'))
+          .map(c=>({value:c.id, label:`${c.name} (${c.type==='entreprise'?'Entreprise':'Particulier'})`})),
+        state.clients.length ? 'Choisir…' : 'Aucun client'
+      );
+
+      // quick calc machines
+      fillSelectOptions(
+        $('#formQuick select[name="machineId"]'),
+        state.machines
+          .slice()
+          .sort((a,b)=> (a.name||'').localeCompare(b.name||'', 'fr'))
+          .map(m=>({value:m.id, label:m.name})),
+        state.machines.length ? 'Choisir…' : 'Aucune machine'
+      );
+
+      // invoices-from-quote select
+      fillSelectOptions(
+        $('#formInvoiceFromQuote select[name="quoteId"]'),
+        state.quotes
+          .slice()
+          .sort((a,b)=> (b.dateISO||'').localeCompare(a.dateISO||''))
+          .map(q=>{
+            const cli = state.clients.find(c=>c.id===q.clientId);
+            return { value: q.id, label: `${q.number} — ${cli ? cli.name : '(client supprimé)'} — ${q.dateISO}` };
+          }),
+        state.quotes.length ? 'Choisir…' : 'Aucun devis'
+      );
+    }
+
+    // ============================
+    // Export / Import / Reset
+    // ============================
+
+    function exportJSON(){
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `atelier_devis_factures_${nowISODate()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('Export JSON téléchargé.', 'ok');
+    }
+
+    function importJSONFile(file){
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const parsed = JSON.parse(String(reader.result||''));
+          if(!parsed || typeof parsed !== 'object') throw new Error('Fichier invalide');
+          // merge onto defaults to ensure required fields exist
+          state = loadStateFromObject(parsed);
+          saveState();
+          toast('Import réussi.', 'ok');
+          clearMaterialForm();
+          clearMachineForm();
+          clearPieceForm();
+          clearClientForm();
+          clearQuoteForm();
+          selectedInvoiceId = null;
+          renderAll();
+        } catch(e){
+          toast(`Import impossible: ${e?.message || 'erreur'}`, 'danger');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function loadStateFromObject(obj){
+      const base = defaultState();
+      const merged = {
+        ...base,
+        ...obj,
+        settings: {
+          ...base.settings,
+          ...(obj.settings || {}),
+          charges: { ...base.settings.charges, ...((obj.settings||{}).charges || {}) },
+          electricity: { ...base.settings.electricity, ...((obj.settings||{}).electricity || {}) },
+          company: { ...base.settings.company, ...((obj.settings||{}).company || {}) },
+        },
+        rates: { ...base.rates, ...(obj.rates || {}) },
+        counters: { ...base.counters, ...(obj.counters || {}) },
+      };
+      return merged;
+    }
+
+    // ============================
+    // PDF (Print)
+    // ============================
+
+    function buildPrintableHTML(doc){
+      const company = state.settings.company;
+      const c = state.settings.charges;
+      const chargesPct = chargesTotalPct();
+
+      const style = `
+        <style>
+          *{box-sizing:border-box}
+          body{font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Arial; margin:0; color:#000; background:#fff}
+          .page{padding:24px}
+          .hdr{display:flex; justify-content:space-between; gap:16px; align-items:flex-start; border-bottom: 2px solid #111; padding-bottom:12px; margin-bottom:16px}
+          .hdr h1{margin:0; font-size:20px}
+          .muted{color:#444; font-size:12px}
+          .box{border:1px solid #ddd; border-radius:10px; padding:12px}
+          .grid{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+          table{width:100%; border-collapse:collapse; margin-top:12px}
+          th,td{border-bottom:1px solid #ddd; padding:8px; text-align:left; vertical-align:top; font-size:13px}
+          th{background:#f4f6ff}
+          .right{text-align:right}
+          .tot{margin-top:12px; display:grid; grid-template-columns: 1fr; gap:6px}
+          .tot .line{display:flex; justify-content:space-between; gap:10px}
+          .big{font-size:18px; font-weight:900}
+          .foot{margin-top:18px; border-top:1px solid #ddd; padding-top:10px}
+          @media print{.no-print{display:none}}
+        </style>
+      `;
+
+      const companyHtml = `
+        <div>
+          <div style="font-weight:800">${esc(company.name || '—')}</div>
+          <div class="muted">${esc(company.address || '').replaceAll('\n','<br>')}</div>
+          <div class="muted">SIRET: ${esc(company.siret || '—')}</div>
+          <div class="muted">${esc(company.email || '')}${company.email && company.phone ? ' • ' : ''}${esc(company.phone || '')}</div>
+        </div>
+      `;
+
+      const client = state.clients.find(x=>x.id===doc.clientId) || null;
+      const clientHtml = client ? `
+        <div>
+          <div style="font-weight:800">${esc(client.name)}</div>
+          <div class="muted">${esc(client.address || '').replaceAll('\n','<br>')}</div>
+          <div class="muted">Contact: ${esc(client.contact || '—')}</div>
+          <div class="muted">${esc(client.email || '')}${client.email && client.phone ? ' • ' : ''}${esc(client.phone || '')}</div>
+          ${client.type==='entreprise' ? `<div class="muted">SIRET: ${esc(client.siret || '—')}</div>` : ''}
+        </div>
+      ` : `<div class="muted">Client supprimé / non défini.</div>`;
+
+      const rows = (doc.lines||[]).map(ln=>{
+        const piece = state.pieces.find(p=>p.id===ln.pieceId);
+        const qty = asNum(ln.qty);
+        const prod = piece ? pieceProductionCost(piece) * qty : 0;
+        const profit = asNum(ln.profitNet);
+        const out = computeTTC(prod, profit);
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:800">${esc(piece ? piece.name : 'Pièce supprimée')}</div>
+              <div class="muted">Qté: ${fmtDec(qty,0)} • Bénéfice net: ${fmtEUR(profit)}</div>
+            </td>
+            <td class="right">${fmtEUR(out.productionCost)}</td>
+            <td class="right">${fmtEUR(out.subtotal)}</td>
+            <td class="right">${fmtEUR(out.charges.total)}</td>
+            <td class="right"><strong>${fmtEUR(out.total)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      const prodTot = (doc.lines||[]).reduce((sum, ln)=>{
+        const piece = state.pieces.find(p=>p.id===ln.pieceId);
+        return sum + (piece ? pieceProductionCost(piece) * asNum(ln.qty) : 0);
+      },0);
+      const profTot = (doc.lines||[]).reduce((sum, ln)=> sum + asNum(ln.profitNet), 0);
+      const totals = computeTTC(prodTot, profTot);
+
+      const body = `
+        <div class="page">
+          <div class="hdr">
+            <div>
+              <h1>${esc(doc.kind === 'invoice' ? 'FACTURE' : 'DEVIS')} — ${esc(doc.number)}</h1>
+              <div class="muted">Date: ${esc(doc.dateISO)} • Charges: ${fmtPct(chargesPct)} (URSSAF ${fmtPct(c.urssaf)} • CFP ${fmtPct(c.cfp)} • Impôts ${fmtPct(c.impots)})</div>
+              ${doc.kind === 'invoice' ? `<div class="muted">État: ${doc.paid ? 'Payée' : 'Non payée'}</div>` : `<div class="muted">Statut: ${esc(labelQuoteStatus(doc.status || 'brouillon'))}</div>`}
+            </div>
+            <div style="text-align:right" class="muted">Généré via l’application (localStorage)</div>
+          </div>
+
+          <div class="grid">
+            <div class="box">
+              <div class="muted">Émetteur</div>
+              ${companyHtml}
+            </div>
+            <div class="box">
+              <div class="muted">Client</div>
+              ${clientHtml}
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Détail</th>
+                <th class="right">Coût prod</th>
+                <th class="right">Subtotal</th>
+                <th class="right">Charges</th>
+                <th class="right">Prix TTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows || `<tr><td colspan="5" class="muted">—</td></tr>`}
+            </tbody>
+          </table>
+
+          <div class="tot">
+            <div class="line"><span>Coût de production total</span><span>${fmtEUR(totals.productionCost)}</span></div>
+            <div class="line"><span>Bénéfice net total</span><span>${fmtEUR(totals.profitNet)}</span></div>
+            <div class="line"><span>Subtotal</span><span>${fmtEUR(totals.subtotal)}</span></div>
+            <div class="line"><span>URSSAF</span><span>${fmtEUR(totals.charges.urssaf)}</span></div>
+            <div class="line"><span>CFP</span><span>${fmtEUR(totals.charges.cfp)}</span></div>
+            <div class="line"><span>Impôts</span><span>${fmtEUR(totals.charges.impots)}</span></div>
+            <div class="line"><span><strong>Charges totales</strong></span><span><strong>${fmtEUR(totals.charges.total)}</strong></span></div>
+            <div class="line big"><span>PRIX TTC À FACTURER</span><span>${fmtEUR(totals.total)}</span></div>
+          </div>
+
+          ${doc.notes ? `<div class="foot"><div class="muted">Notes</div><div>${esc(doc.notes).replaceAll('\n','<br>')}</div></div>` : ''}
+
+          <div class="foot muted">
+            <div><strong>Rappel:</strong> cette app ne calcule et n’affiche que des montants TTC.</div>
+          </div>
+
+          <div class="no-print" style="margin-top:14px">
+            <button onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+          </div>
+        </div>
+      `;
+
+      return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style}</head><body>${body}</body></html>`;
+    }
+
+    function openPDF(doc){
+      const html = buildPrintableHTML(doc);
+      const w = window.open('', '_blank');
+      if(!w){ toast('Popup bloquée: autorise les popups pour exporter PDF.', 'warn'); return; }
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      setTimeout(()=>{ try{ w.focus(); w.print(); } catch {} }, 250);
+    }
+
+    // ============================
+    // Confirm dialog
+    // ============================
+
+    const confirmDlg = {
+      fn: null,
+      open({title, sub, body, yesText='Oui, supprimer', onYes}){
+        $('#dlgConfirmTitle').textContent = title || 'Confirmer';
+        $('#dlgConfirmSub').textContent = sub || '';
+        $('#dlgConfirmBody').textContent = body || '';
+        $('#btnDlgConfirmYes').textContent = yesText;
+        this.fn = onYes;
+        $('#dlgConfirm').showModal();
+      },
+      close(){
+        this.fn = null;
+        try{ $('#dlgConfirm').close(); } catch {}
+      }
+    };
+
+    // ============================
+    // Render all
+    // ============================
+
+    function renderAll(){
+      renderDashboard();
+      refreshSharedSelects();
+      renderMaterialsTable();
+      renderMachinesTable();
+      renderPieceDraftTables();
+      updatePieceCostPreview();
+      renderPiecesTable();
+      renderClientsTable();
+      renderQuoteLinesTable();
+      updateQuoteTotals();
+      renderQuotesTable();
+      renderInvoicesTable();
+      // settings tags
+      $('#tagCharges').textContent = `Charges: ${fmtPct(chargesTotalPct())}`;
+    }
+
+    // ============================
+    // Init & Events
+    // ============================
+
+    function init(){
+      state = loadState();
+      normalizeCharges();
+
+      // seed minimal data if empty (but subtle)
+      if(state.materials.length===0 && state.machines.length===0 && state.pieces.length===0 && state.clients.length===0 && state.quotes.length===0){
+        // no forced demo, keep empty. User asked a pro tool; keep clean.
+      }
+
+      // Nav
+      $('#nav').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-view]');
+        if(!btn) return;
+        setView(btn.dataset.view);
+      });
+
+      $$('[data-goto]').forEach(b=> b.addEventListener('click', ()=> setView(b.dataset.goto)));
+
+      // Dashboard demo calc
+      $('#btnDemoCalc').addEventListener('click', ()=>{
+        const prod = asNum($('#demoProd').value);
+        const profit = asNum($('#demoProfit').value);
+        const out = computeTTC(prod, profit);
+        $('#demoOut').innerHTML = `
+          Coût prod ${fmtEUR(out.productionCost)} + bénéfice net ${fmtEUR(out.profitNet)} = subtotal <strong>${fmtEUR(out.subtotal)}</strong><br>
+          Charges (${fmtPct(chargesTotalPct())}) = ${fmtEUR(out.charges.total)} (URSSAF ${fmtEUR(out.charges.urssaf)} • CFP ${fmtEUR(out.charges.cfp)} • Impôts ${fmtEUR(out.charges.impots)})<br>
+          <span class="tag ok">Prix TTC</span> <strong>${fmtEUR(out.total)}</strong>
+        `;
+      });
+
+      // Global actions
+      $('#btnExport').addEventListener('click', exportJSON);
+      $('#btnImport').addEventListener('click', ()=> $('#fileImport').click());
+      $('#fileImport').addEventListener('change', (e)=>{
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if(file) importJSONFile(file);
+      });
+
+      $('#btnReset').addEventListener('click', ()=>{
+        confirmDlg.open({
+          title: 'Réinitialiser la base',
+          sub: 'Action irréversible',
+          body: 'Tout sera supprimé (matières, machines, pièces, clients, devis, factures).',
+          yesText: 'Oui, tout effacer',
+          onYes: ()=>{
+            localStorage.removeItem(STORAGE_KEY);
+            state = defaultState();
+            saveState();
+            currentPieceDraft = {materials:[], steps:[]};
+            currentQuoteDraft = {lines:[]};
+            selectedInvoiceId = null;
+            clearMaterialForm();
+            clearMachineForm();
+            clearPieceForm();
+            clearClientForm();
+            clearQuoteForm();
+            renderAll();
+            toast('Base réinitialisée.', 'ok');
+            confirmDlg.close();
+          }
+        });
+      });
+
+      // Settings forms
+      const fCharges = $('#formCharges');
+      fCharges.urssaf.value = state.settings.charges.urssaf;
+      fCharges.cfp.value = state.settings.charges.cfp;
+      fCharges.impots.value = state.settings.charges.impots;
+      fCharges.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        if(!fCharges.reportValidity()) return;
+        state.settings.charges.urssaf = asNum(fCharges.urssaf.value);
+        state.settings.charges.cfp = asNum(fCharges.cfp.value);
+        state.settings.charges.impots = asNum(fCharges.impots.value);
+        normalizeCharges();
+        saveState();
+        toast('Charges enregistrées.', 'ok');
+        renderAll();
+      });
+
+      const fRates = $('#formRates');
+      fRates.simple.value = state.rates.simple;
+      fRates.salissant.value = state.rates.salissant;
+      fRates.conception.value = state.rates.conception;
+      fRates.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        if(!fRates.reportValidity()) return;
+        state.rates.simple = asNum(fRates.simple.value);
+        state.rates.salissant = asNum(fRates.salissant.value);
+        state.rates.conception = asNum(fRates.conception.value);
+        saveState();
+        toast('Tarifs enregistrés.', 'ok');
+        renderAll();
+      });
+
+      const fElec = $('#formElectricity');
+      fElec.pricePerKwh.value = state.settings.electricity.pricePerKwh;
+      fElec.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        if(!fElec.reportValidity()) return;
+        state.settings.electricity.pricePerKwh = asNum(fElec.pricePerKwh.value);
+        saveState();
+        toast('Prix électricité enregistré.', 'ok');
+        renderAll();
+      });
+
+      const fCompany = $('#formCompany');
+      fCompany.name.value = state.settings.company.name;
+      fCompany.address.value = state.settings.company.address;
+      fCompany.siret.value = state.settings.company.siret;
+      fCompany.email.value = state.settings.company.email;
+      fCompany.phone.value = state.settings.company.phone;
+      fCompany.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        if(!fCompany.reportValidity()) return;
+        state.settings.company = {
+          name: fCompany.name.value.trim(),
+          address: fCompany.address.value.trim(),
+          siret: fCompany.siret.value.trim(),
+          email: fCompany.email.value.trim(),
+          phone: fCompany.phone.value.trim(),
+        };
+        saveState();
+        toast('Infos entreprise enregistrées.', 'ok');
+      });
+
+      // Materials
+      clearMaterialForm();
+      $('#formMaterial select[name="type"]').addEventListener('change', (e)=>{
+        const type = e.target.value;
+        $('#matFields').innerHTML = '';
+        $('#matFields').appendChild(renderMaterialFields(type, {}));
+        updateMaterialPreview();
+      });
+
+      $('#formMaterial').addEventListener('input', (e)=>{
+        if(e.target.matches('input,select')) updateMaterialPreview();
+      });
+
+      $('#btnMaterialClear').addEventListener('click', clearMaterialForm);
+
+      $('#formMaterial').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const f = $('#formMaterial');
+        if(!f.reportValidity()) return;
+        const data = getMaterialFormData();
+        if(!data.name){ toast('Nom de matière requis.', 'danger'); return; }
+        if(materialUnitPrice(data) <= 0){ toast('Les dimensions/quantités d’achat doivent être > 0.', 'danger'); return; }
+
+        const existingIdx = state.materials.findIndex(m=>m.id===data.id);
+        if(existingIdx >= 0){
+          state.materials[existingIdx] = { ...state.materials[existingIdx], ...data };
+          toast('Matière mise à jour.', 'ok');
+        } else {
+          state.materials.push({ ...data, createdAt: Date.now() });
+          toast('Matière ajoutée.', 'ok');
+        }
+        saveState();
+        clearMaterialForm();
+        renderAll();
+      });
+
+      $('#materialsTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act]');
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const mat = state.materials.find(m=>m.id===id);
+        if(!mat) return;
+        if(act==='edit'){
+          const f = $('#formMaterial');
+          f.id.value = mat.id;
+          f.name.value = mat.name;
+          f.type.value = mat.type;
+          $('#matFields').innerHTML = '';
+          $('#matFields').appendChild(renderMaterialFields(mat.type, mat.purchase));
+          updateMaterialPreview();
+          toast('Matière chargée dans le formulaire.', 'ok');
+          return;
+        }
+        if(act==='use'){
+          openMaterialUseDialog(mat);
+          return;
+        }
+        if(act==='del'){
+          confirmDlg.open({
+            title: 'Supprimer la matière',
+            sub: mat.name,
+            body: 'Elle restera référencée comme "matière supprimée" dans les pièces existantes.',
+            onYes: ()=>{
+              state.materials = state.materials.filter(m=>m.id!==id);
+              saveState();
+              renderAll();
+              toast('Matière supprimée.', 'ok');
+              confirmDlg.close();
+            }
+          });
+        }
+      });
+
+      // Material use dialog
+      $('#btnDlgMatClose').addEventListener('click', ()=>{ try{$('#dlgMaterialUse').close()}catch{} });
+      $('#btnDlgMatOk').addEventListener('click', ()=>{ try{$('#dlgMaterialUse').close()}catch{} });
+
+      $('#formMaterialUse').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const f = $('#formMaterialUse');
+        if(!f.reportValidity()) return;
+        const mat = state.materials.find(m=>m.id===f.materialId.value);
+        if(!mat) return;
+        const usage = {};
+        for(const el of $$('input[name],select[name]', f)){
+          if(el.name === 'materialId') continue;
+          usage[el.name] = asNum(el.value);
+        }
+        const cost = materialUsageCost(mat, usage);
+        const unit = materialUnitPrice(mat);
+        $('#matUseOut').innerHTML = `
+          Prix unitaire: <strong>${fmtDec(unit,2)} ${esc(materialUnitLabel(mat.type))}</strong><br>
+          Utilisation: <strong>${esc(usageLabel(mat, usage))}</strong><br>
+          <div class="hr"></div>
+          Coût réel matière = <span class="tag ok">${fmtEUR(cost)}</span>
+        `;
+      });
+
+      function openMaterialUseDialog(mat){
+        const dlg = $('#dlgMaterialUse');
+        $('#dlgMatTitle').textContent = `Utiliser: ${mat.name}`;
+        const unit = materialUnitPrice(mat);
+        $('#dlgMatSub').innerHTML = `${esc(labelMaterialType(mat.type))} • Achat: ${esc(materialPurchaseLabel(mat))} • Prix unitaire: <strong>${fmtDec(unit,2)} ${esc(materialUnitLabel(mat.type))}</strong>`;
+        const f = $('#formMaterialUse');
+        f.reset();
+        f.materialId.value = mat.id;
+        const fields = renderMaterialUseFields(mat);
+        $('#matUseFields').innerHTML = '';
+        $('#matUseFields').appendChild(fields);
+        $('#matUseOut').textContent = '—';
+        dlg.showModal();
+      }
+
+      // Machines
+      clearMachineForm();
+      $('#btnMachineClear').addEventListener('click', clearMachineForm);
+      $('#formMachine').addEventListener('input', (e)=>{
+        if(e.target.matches('input')) updateMachinePreview();
+      });
+      $('#formMachine').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const f = $('#formMachine');
+        if(!f.reportValidity()) return;
+        const data = getMachineFormData();
+        if(!data.name){ toast('Nom de machine requis.', 'danger'); return; }
+        if(data.lifetimeHours <= 0){ toast('Durée de vie (heures) doit être > 0.', 'danger'); return; }
+
+        const idx = state.machines.findIndex(m=>m.id===data.id);
+        if(idx >= 0){
+          state.machines[idx] = { ...state.machines[idx], ...data };
+          toast('Machine mise à jour.', 'ok');
+        } else {
+          state.machines.push({ ...data, createdAt: Date.now() });
+          toast('Machine ajoutée.', 'ok');
+        }
+        saveState();
+        clearMachineForm();
+        renderAll();
+      });
+
+      $('#machinesTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act]');
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const mach = state.machines.find(m=>m.id===id);
+        if(!mach) return;
+        if(act==='edit'){
+          const f = $('#formMachine');
+          f.id.value = mach.id;
+          f.name.value = mach.name;
+          f.kw.value = mach.kw;
+          f.purchasePrice.value = mach.purchasePrice;
+          f.lifetimeHours.value = mach.lifetimeHours;
+          updateMachinePreview();
+          toast('Machine chargée dans le formulaire.', 'ok');
+          return;
+        }
+        if(act==='del'){
+          confirmDlg.open({
+            title: 'Supprimer la machine',
+            sub: mach.name,
+            body: 'Elle restera référencée comme "machine supprimée" dans les pièces existantes.',
+            onYes: ()=>{
+              state.machines = state.machines.filter(m=>m.id!==id);
+              saveState();
+              renderAll();
+              toast('Machine supprimée.', 'ok');
+              confirmDlg.close();
+            }
+          });
+        }
+      });
+
+      // Pieces
+      ensurePieceDraft();
+      refreshSharedSelects();
+
+      function refreshPieceUsageUI(){
+        const mat = selectedMaterialForPiece();
+        const matType = mat?.type || 'surface';
+        const kind = $('#pieceMaterialUsageKind').value;
+        const node = renderPieceMaterialUsageFields(kind, matType);
+        const host = $('#pieceMatUsageFields');
+        host.replaceWith(node);
+      }
+
+      $('#pieceMaterialSelect').addEventListener('change', refreshPieceUsageUI);
+      $('#pieceMaterialUsageKind').addEventListener('change', refreshPieceUsageUI);
+      refreshPieceUsageUI();
+
+      $('#btnAddPieceMaterial').addEventListener('click', ()=>{
+        ensurePieceDraft();
+        const mat = selectedMaterialForPiece();
+        if(!mat){ toast('Ajoute d’abord une matière.', 'warn'); return; }
+        const kind = $('#pieceMaterialUsageKind').value;
+        const t = kind === 'auto' ? mat.type : kind;
+        const usage = getPieceMaterialUsageFromFields(t);
+
+        // basic validation
+        const cost = materialUsageCost(mat, usage);
+        if(cost <= 0){ toast('Utilisation invalide (quantité/dimensions doivent être > 0).', 'danger'); return; }
+
+        currentPieceDraft.materials.push({ materialId: mat.id, usage });
+        renderPieceDraftTables();
+        updatePieceCostPreview();
+        toast('Matière ajoutée à la pièce.', 'ok');
+      });
+
+      $('#pieceMaterialsTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act="delMat"]');
+        if(!btn) return;
+        const idx = asNum(btn.dataset.idx);
+        currentPieceDraft.materials.splice(idx, 1);
+        renderPieceDraftTables();
+        updatePieceCostPreview();
+        toast('Matière retirée.', 'ok');
+      });
+
+      function refreshStepKindUI(){
+        const kind = $('#pieceStepKind').value;
+        $('#pieceStepMachineRow').classList.toggle('hide', kind !== 'machine');
+        $('#pieceStepManualRow').classList.toggle('hide', kind !== 'manual');
+      }
+      $('#pieceStepKind').addEventListener('change', refreshStepKindUI);
+      refreshStepKindUI();
+
+      $('#btnAddPieceStep').addEventListener('click', ()=>{
+        ensurePieceDraft();
+        const kind = $('#pieceStepKind').value;
+        const label = $('#pieceStepLabel').value.trim();
+        const minutes = asNum($('#pieceStepMinutes').value);
+        if(minutes <= 0){ toast('Durée (minutes) doit être > 0.', 'danger'); return; }
+        if(kind === 'machine'){
+          const machineId = $('#pieceStepMachine').value;
+          if(!machineId){ toast('Choisis une machine.', 'warn'); return; }
+          currentPieceDraft.steps.push({ kind: 'machine', machineId, minutes, label });
+        } else {
+          const rateKey = $('#pieceStepRate').value;
+          currentPieceDraft.steps.push({ kind: 'manual', rateKey, minutes, label });
+        }
+        renderPieceDraftTables();
+        updatePieceCostPreview();
+        toast('Étape ajoutée.', 'ok');
+      });
+
+      $('#pieceStepsTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act="delStep"]');
+        if(!btn) return;
+        const idx = asNum(btn.dataset.idx);
+        currentPieceDraft.steps.splice(idx, 1);
+        renderPieceDraftTables();
+        updatePieceCostPreview();
+        toast('Étape retirée.', 'ok');
+      });
+
+      $('#btnPieceClear').addEventListener('click', clearPieceForm);
+
+      $('#formPiece').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const f = $('#formPiece');
+        if(!f.reportValidity()) return;
+        ensurePieceDraft();
+        if(currentPieceDraft.materials.length===0 && currentPieceDraft.steps.length===0){
+          toast('Ajoute au moins une matière ou une étape.', 'warn');
+          return;
+        }
+        const data = {
+          id: f.id.value || uid('piece'),
+          name: f.name.value.trim(),
+          description: f.description.value.trim(),
+          materials: currentPieceDraft.materials,
+          steps: currentPieceDraft.steps,
+          updatedAt: Date.now()
+        };
+        if(!data.name){ toast('Nom de pièce requis.', 'danger'); return; }
+
+        const idx = state.pieces.findIndex(p=>p.id===data.id);
+        if(idx>=0){
+          state.pieces[idx] = { ...state.pieces[idx], ...data };
+          toast('Pièce mise à jour.', 'ok');
+        } else {
+          state.pieces.push({ ...data, createdAt: Date.now() });
+          toast('Pièce ajoutée.', 'ok');
+        }
+        saveState();
+        clearPieceForm();
+        renderAll();
+      });
+
+      $('#piecesSearch').addEventListener('input', renderPiecesTable);
+
+      $('#piecesTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act]');
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const piece = state.pieces.find(p=>p.id===id);
+        if(!piece) return;
+        if(act==='edit'){
+          const f = $('#formPiece');
+          f.id.value = piece.id;
+          f.name.value = piece.name;
+          f.description.value = piece.description || '';
+          currentPieceDraft = {
+            materials: JSON.parse(JSON.stringify(piece.materials || [])),
+            steps: JSON.parse(JSON.stringify(piece.steps || [])),
+          };
+          renderPieceDraftTables();
+          updatePieceCostPreview();
+          toast('Pièce chargée dans l’éditeur.', 'ok');
+          return;
+        }
+        if(act==='del'){
+          confirmDlg.open({
+            title: 'Supprimer la pièce',
+            sub: piece.name,
+            body: 'Elle restera référencée comme "pièce supprimée" dans les devis/factures existants.',
+            onYes: ()=>{
+              state.pieces = state.pieces.filter(p=>p.id!==id);
+              saveState();
+              renderAll();
+              toast('Pièce supprimée.', 'ok');
+              confirmDlg.close();
+            }
+          });
+        }
+      });
+
+      // Clients
+      clearClientForm();
+      $('#btnClientClear').addEventListener('click', clearClientForm);
+      $('#formClient').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const f = $('#formClient');
+        if(!f.reportValidity()) return;
+        const data = getClientFormData();
+        if(!data.name){ toast('Nom client requis.', 'danger'); return; }
+        const idx = state.clients.findIndex(c=>c.id===data.id);
+        if(idx>=0){
+          state.clients[idx] = { ...state.clients[idx], ...data };
+          toast('Client mis à jour.', 'ok');
+        } else {
+          state.clients.push({ ...data, createdAt: Date.now() });
+          toast('Client ajouté.', 'ok');
+        }
+        saveState();
+        clearClientForm();
+        renderAll();
+      });
+
+      $('#clientsSearch').addEventListener('input', renderClientsTable);
+
+      $('#clientsTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act]');
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const cli = state.clients.find(c=>c.id===id);
+        if(!cli) return;
+        if(act==='edit'){
+          const f = $('#formClient');
+          f.id.value = cli.id;
+          f.type.value = cli.type;
+          f.name.value = cli.name;
+          f.address.value = cli.address || '';
+          f.contact.value = cli.contact || '';
+          f.phone.value = cli.phone || '';
+          f.email.value = cli.email || '';
+          f.siret.value = cli.siret || '';
+          f.notes.value = cli.notes || '';
+          toast('Client chargé dans le formulaire.', 'ok');
+          return;
+        }
+        if(act==='del'){
+          confirmDlg.open({
+            title: 'Supprimer le client',
+            sub: cli.name,
+            body: 'Les devis/factures existants conserveront l’ID (client supprimé).',
+            onYes: ()=>{
+              state.clients = state.clients.filter(c=>c.id!==id);
+              saveState();
+              renderAll();
+              toast('Client supprimé.', 'ok');
+              confirmDlg.close();
+            }
+          });
+        }
+      });
+
+      // Quotes
+      ensureQuoteDraft();
+      clearQuoteForm();
+
+      $('#btnQuoteClear').addEventListener('click', clearQuoteForm);
+
+      $('#btnAddQuoteLine').addEventListener('click', ()=>{
+        ensureQuoteDraft();
+        const pieceId = $('#quotePieceSelect').value;
+        if(!pieceId){ toast('Choisis une pièce.', 'warn'); return; }
+        const qty = asNum($('#quotePieceQty').value);
+        const profitNet = asNum($('#quotePieceProfit').value);
+        if(qty <= 0){ toast('Quantité doit être >= 1.', 'danger'); return; }
+        if(profitNet < 0){ toast('Bénéfice net ne peut pas être négatif.', 'danger'); return; }
+        currentQuoteDraft.lines.push({ pieceId, qty, profitNet });
+        renderQuoteLinesTable();
+        updateQuoteTotals();
+        toast('Ligne ajoutée au devis.', 'ok');
+      });
+
+      $('#quoteLinesTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act="delLine"]');
+        if(!btn) return;
+        ensureQuoteDraft();
+        const idx = asNum(btn.dataset.idx);
+        currentQuoteDraft.lines.splice(idx, 1);
+        renderQuoteLinesTable();
+        updateQuoteTotals();
+        toast('Ligne retirée.', 'ok');
+      });
+
+      $('#formQuote').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const f = $('#formQuote');
+        if(!f.reportValidity()) return;
+        ensureQuoteDraft();
+        if(currentQuoteDraft.lines.length===0){ toast('Ajoute au moins une ligne.', 'warn'); return; }
+        const id = f.id.value || uid('quote');
+        const data = {
+          id,
+          number: f.number.value.trim(),
+          dateISO: f.dateISO.value,
+          status: f.status.value,
+          clientId: f.clientId.value,
+          notes: f.notes.value.trim(),
+          lines: currentQuoteDraft.lines,
+          updatedAt: Date.now()
+        };
+        if(!data.number){ toast('Numéro requis.', 'danger'); return; }
+        if(!data.clientId){ toast('Client requis.', 'danger'); return; }
+
+        const idx = state.quotes.findIndex(q=>q.id===id);
+        if(idx>=0){
+          state.quotes[idx] = { ...state.quotes[idx], ...data };
+          toast('Devis mis à jour.', 'ok');
+        } else {
+          state.quotes.push({ ...data, createdAt: Date.now() });
+          state.counters.quote = asNum(state.counters.quote) + 1;
+          toast('Devis enregistré.', 'ok');
+        }
+        saveState();
+        renderAll();
+      });
+
+      $('#btnQuotePDF').addEventListener('click', ()=>{
+        const f = $('#formQuote');
+        ensureQuoteDraft();
+        if(!f.number.value.trim()){ toast('Numéro requis.', 'warn'); return; }
+        const doc = {
+          kind: 'quote',
+          id: f.id.value || uid('quote_tmp'),
+          number: f.number.value.trim(),
+          dateISO: f.dateISO.value || nowISODate(),
+          status: f.status.value,
+          clientId: f.clientId.value,
+          notes: f.notes.value.trim(),
+          lines: currentQuoteDraft.lines
+        };
+        openPDF(doc);
+      });
+
+      $('#quotesSearch').addEventListener('input', renderQuotesTable);
+
+      $('#quotesTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act]');
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const qq = state.quotes.find(q=>q.id===id);
+        if(!qq) return;
+
+        if(act==='edit'){
+          const f = $('#formQuote');
+          f.id.value = qq.id;
+          f.number.value = qq.number;
+          f.dateISO.value = qq.dateISO;
+          f.status.value = qq.status;
+          f.clientId.value = qq.clientId;
+          f.notes.value = qq.notes || '';
+          currentQuoteDraft = { lines: JSON.parse(JSON.stringify(qq.lines || [])) };
+          renderQuoteLinesTable();
+          updateQuoteTotals();
+          toast('Devis chargé.', 'ok');
+          return;
+        }
+
+        if(act==='pdf'){
+          openPDF({ kind:'quote', ...qq });
+          return;
+        }
+
+        if(act==='makeInvoice'){
+          // create invoice from quote
+          const inv = {
+            id: uid('inv'),
+            number: nextInvoiceNumber(),
+            dateISO: nowISODate(),
+            clientId: qq.clientId,
+            quoteId: qq.id,
+            lines: JSON.parse(JSON.stringify(qq.lines || [])),
+            notes: `Facture créée depuis ${qq.number}.`,
+            paid: false,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+          state.invoices.push(inv);
+          state.counters.invoice = asNum(state.counters.invoice) + 1;
+          saveState();
+          selectedInvoiceId = inv.id;
+          renderAll();
+          setView('invoices');
+          toast('Facture créée.', 'ok');
+          return;
+        }
+
+        if(act==='del'){
+          confirmDlg.open({
+            title: 'Supprimer le devis',
+            sub: qq.number,
+            body: 'Le devis sera supprimé de la base locale.',
+            onYes: ()=>{
+              state.quotes = state.quotes.filter(q=>q.id!==id);
+              saveState();
+              renderAll();
+              toast('Devis supprimé.', 'ok');
+              confirmDlg.close();
+            }
+          });
+        }
+      });
+
+      // Invoices
+      $('#formInvoiceFromQuote').dateISO.value = nowISODate();
+      $('#formInvoiceFromQuote').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const f = $('#formInvoiceFromQuote');
+        if(!f.reportValidity()) return;
+        const quoteId = f.quoteId.value;
+        const qq = state.quotes.find(q=>q.id===quoteId);
+        if(!qq){ toast('Devis introuvable.', 'danger'); return; }
+        const inv = {
+          id: uid('inv'),
+          number: nextInvoiceNumber(),
+          dateISO: f.dateISO.value,
+          clientId: qq.clientId,
+          quoteId: qq.id,
+          lines: JSON.parse(JSON.stringify(qq.lines || [])),
+          notes: `Facture créée depuis ${qq.number}.`,
+          paid: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        state.invoices.push(inv);
+        state.counters.invoice = asNum(state.counters.invoice) + 1;
+        saveState();
+        selectedInvoiceId = inv.id;
+        renderAll();
+        toast('Facture créée.', 'ok');
+      });
+
+      $('#invoicesTbody').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-act]');
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const inv = state.invoices.find(i=>i.id===id);
+        if(!inv) return;
+        if(act==='select'){
+          selectedInvoiceId = id;
+          renderInvoiceDetail(id);
+          toast('Facture sélectionnée.', 'ok');
+          return;
+        }
+        if(act==='pdf'){
+          openPDF({ kind:'invoice', ...inv });
+          return;
+        }
+      });
+
+      $('#btnInvoicePDF').addEventListener('click', ()=>{
+        if(!selectedInvoiceId){ toast('Sélectionne une facture.', 'warn'); return; }
+        const inv = state.invoices.find(i=>i.id===selectedInvoiceId);
+        if(!inv){ toast('Facture introuvable.', 'danger'); return; }
+        openPDF({ kind:'invoice', ...inv });
+      });
+
+      $('#btnInvoiceMarkPaid').addEventListener('click', ()=>{
+        if(!selectedInvoiceId){ toast('Sélectionne une facture.', 'warn'); return; }
+        const inv = state.invoices.find(i=>i.id===selectedInvoiceId);
+        if(!inv){ toast('Facture introuvable.', 'danger'); return; }
+        inv.paid = !inv.paid;
+        inv.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        toast(inv.paid ? 'Facture marquée payée.' : 'Facture marquée non payée.', 'ok');
+      });
+
+      $('#btnInvoiceDelete').addEventListener('click', ()=>{
+        if(!selectedInvoiceId){ toast('Sélectionne une facture.', 'warn'); return; }
+        const inv = state.invoices.find(i=>i.id===selectedInvoiceId);
+        if(!inv){ toast('Facture introuvable.', 'danger'); return; }
+        confirmDlg.open({
+          title: 'Supprimer la facture',
+          sub: inv.number,
+          body: 'La facture sera supprimée de la base locale.',
+          onYes: ()=>{
+            state.invoices = state.invoices.filter(i=>i.id!==selectedInvoiceId);
+            selectedInvoiceId = null;
+            saveState();
+            renderAll();
+            toast('Facture supprimée.', 'ok');
+            confirmDlg.close();
+          }
+        });
+      });
+
+      $('#invoicesSearch').addEventListener('input', renderInvoicesTable);
+
+      // Quick calc
+      const fq = $('#formQuick');
+      fq.addEventListener('change', (e)=>{
+        if(e.target.name !== 'mode') return;
+        const mode = fq.mode.value;
+        $('#quickMachineWrap').classList.toggle('hide', mode !== 'machine');
+        $('#quickManualWrap').classList.toggle('hide', mode !== 'manual');
+      });
+
+      fq.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        if(!fq.reportValidity()) return;
+        const minutes = asNum(fq.minutes.value);
+        const profitNet = asNum(fq.profitNet.value);
+        if(minutes <= 0){ toast('Minutes doit être > 0.', 'danger'); return; }
+        if(profitNet < 0){ toast('Bénéfice net ne peut pas être négatif.', 'danger'); return; }
+
+        let production = 0;
+        if(fq.mode.value === 'machine'){
+          const mid = fq.machineId.value;
+          const mach = state.machines.find(m=>m.id===mid);
+          if(!mach){ toast('Choisis une machine.', 'warn'); return; }
+          production = machineCosts(mach).perMin * minutes;
+        } else {
+          const rateKey = fq.rateKey.value;
+          production = ratePerMinute(rateKey) * minutes;
+        }
+
+        const out = computeTTC(production, profitNet);
+        $('#quickOut').innerHTML = `
+          Coût de production: <strong>${fmtEUR(out.productionCost)}</strong><br>
+          Bénéfice net: <strong>${fmtEUR(out.profitNet)}</strong><br>
+          Subtotal: <strong>${fmtEUR(out.subtotal)}</strong><br>
+          Charges (${fmtPct(chargesTotalPct())}): <strong>${fmtEUR(out.charges.total)}</strong><br>
+          &nbsp;&nbsp;• URSSAF: ${fmtEUR(out.charges.urssaf)}<br>
+          &nbsp;&nbsp;• CFP: ${fmtEUR(out.charges.cfp)}<br>
+          &nbsp;&nbsp;• Impôts: ${fmtEUR(out.charges.impots)}<br>
+          <div class="hr"></div>
+          <span class="tag ok">Prix TTC à facturer</span> <strong style="font-size:18px">${fmtEUR(out.total)}</strong>
+        `;
+      });
+
+      // confirm dialog buttons
+      $('#btnDlgConfirmClose').addEventListener('click', ()=> confirmDlg.close());
+      $('#btnDlgConfirmCancel').addEventListener('click', ()=> confirmDlg.close());
+      $('#btnDlgConfirmYes').addEventListener('click', ()=>{
+        try{ confirmDlg.fn?.(); } catch(e){ toast('Erreur lors de l’action.', 'danger'); }
+      });
+
+      // saved flag
+      window.addEventListener('beforeunload', ()=> setSavedTag(true));
+
+      // initial render
+      renderAll();
+      setView('dashboard');
+      toast('Application prête (stockage localStorage).', 'ok');
+    }
+
+    // Start
+    init();
+
+  </script>
+</body>
+</html>
